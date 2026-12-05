@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1752" height="842" viewBox="0 0 1752 842" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
+  <title id="screen-title">Audiobook Studio · 高级语音引擎</title>
+  <desc id="screen-description">没有已通过连接测试的文本 API 时，高级模式保持关闭并显示配置弹窗。</desc>
+  <defs>
+    <filter id="workspace-grayscale" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <linearGradient id="as-background" x1="0" y1="0" x2=".12" y2="1">
+      <stop offset="0" stop-color="#243b48"/>
+      <stop offset="0.22" stop-color="#233940"/>
+      <stop offset="0.47" stop-color="#20332f"/>
+      <stop offset="0.72" stop-color="#182c2f"/>
+      <stop offset="1" stop-color="#142527"/>
+    </linearGradient>
+    <radialGradient id="as-air" cx=".7" cy=".24" r=".72">
+      <stop stop-color="#74a6ab" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#74a6ab" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="as-warm" cx=".21" cy=".58" r=".7">
+      <stop stop-color="#708b62" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#708b62" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="as-surface" x2=".08" y2="1">
+      <stop stop-color="#20363a" stop-opacity=".93"/>
+      <stop offset="1" stop-color="#1c3032" stop-opacity=".91"/>
+    </linearGradient>
+    <linearGradient id="as-rail" x2="0" y2="1">
+      <stop stop-color="#233b3d" stop-opacity=".91"/>
+      <stop offset=".66" stop-color="#1d3131" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#1d3131" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="as-resume" x1="0" y1="0" x2="1" y2=".9">
+      <stop stop-color="#30564b"/>
+      <stop offset=".74" stop-color="#1c3032" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#2e494e" stop-opacity=".56"/>
+    </linearGradient>
+    <filter id="as-overlay-shadow" x="-30%" y="-35%" width="160%" height="185%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#081f20" flood-opacity=".4"/>
+    </filter>
+    <style>
+      a:focus-visible { outline: none; }
+      a:focus-visible &gt; rect:first-of-type { stroke: #9be0be; stroke-width: 1.7; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-background)"/>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-air)" pointer-events="none"/>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-warm)" pointer-events="none"/>
+  <g id="top-navigation">
+    <rect x="0" y="0" width="1752" height="68" fill="#182e35" fill-opacity=".38"/>
+    <path d="M0 67.5H1752" fill="none" stroke="#45605f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.63"/>
+    <a href="Library.dark.svg" aria-label="Audiobook Studio · 书库" xlink:href="Library.dark.svg" tabindex="-1">
+      <rect x="38" y="15" width="38" height="38" fill="#93d9b6" rx="12"/>
+      <g transform="translate(44.5 21.5) scale(1.0416666666666667)" aria-hidden="true">
+        <path d="M3 5.1c3.4-.4 6.4.8 9 3 2.6-2.2 5.6-3.4 9-3v13.6c-3.4-.3-6.4.9-9 2.8-2.6-1.9-5.6-3.1-9-2.8zM12 8.4v12.4m-6-11v5.2m3-3.8v4.3m6-5v5.2m3-6.3v4.8" fill="none" stroke="#122f28" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="89" y="41" fill="#ecf5f2" font-size="21" font-weight="650" letter-spacing="-.38">Audiobook Studio</text>
+    </a>
+    <g id="primary-navigation" role="navigation" aria-label="主导航">
+      <rect x="713" y="13" width="326" height="41" fill="#2e494e" rx="20.5" fill-opacity=".62" stroke="#45605f" stroke-opacity=".61"/>
+      <a href="Library.dark.svg" aria-label="书库" xlink:href="Library.dark.svg" tabindex="-1">
+        <rect x="717" y="17" width="106" height="33" fill="transparent" rx="16.5"/>
+        <g transform="translate(745 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M4 4h3v16H4zM10 6h3v14h-3zM16 4l2.8-.8 4 15.3-2.9.8z" fill="none" stroke="#b0c4c3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="767" y="38.5" fill="#b0c4c3" font-size="14" font-weight="530">书库</text>
+      </a>
+      <a href="Studio.dark.svg" aria-label="制作台" xlink:href="Studio.dark.svg" tabindex="-1">
+        <rect x="823" y="17" width="106" height="33" fill="transparent" rx="16.5"/>
+        <g transform="translate(844 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" fill="none" stroke="#b0c4c3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="866" y="38.5" fill="#b0c4c3" font-size="14" font-weight="530">制作台</text>
+      </a>
+      <a href="Engines.dark.svg" aria-label="设置" aria-current="page" xlink:href="Engines.dark.svg" tabindex="-1">
+        <rect x="929" y="17" width="106" height="33" fill="#30564b" rx="16.5"/>
+        <g transform="translate(957 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="979" y="38.5" fill="#9be0be" font-size="14" font-weight="680">设置</text>
+      </a>
+    </g>
+    <a href="Language%20Menu.dark.svg" id="language-control" aria-label="界面语言" aria-expanded="false" xlink:href="Language%20Menu.dark.svg" tabindex="-1">
+      <rect x="1530" y="15" width="140" height="38" fill="#2e494e" rx="19" stroke="#45605f" fill-opacity="0.65"/>
+      <g transform="translate(1540 26) scale(0.6666666666666666)" aria-hidden="true">
+        <path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18m0 0c-5.4 3.7-5.4 14.3 0 18m0-18c5.4 3.7 5.4 14.3 0 18M3 12h18" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1563" y="39.5" fill="#ecf5f2" font-size="14" font-weight="500">简体中文</text>
+      <g transform="translate(1649 27) scale(0.5833333333333334)" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" fill="none" stroke="#b0c4c3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Advanced%20Engines.Setup.light.svg" id="theme-control" aria-label="切换浅色主题" xlink:href="Advanced%20Engines.Setup.light.svg" tabindex="-1">
+      <rect x="1678" y="15" width="38" height="38" fill="#2e494e" rx="19" stroke="#45605f" fill-opacity="0.65"/>
+      <g transform="translate(1687 24) scale(0.8333333333333334)" aria-hidden="true">
+        <path d="M20.5 14.6A8.8 8.8 0 0 1 9.7 3.3 9.1 9.1 0 1 0 20.5 14.6Z" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+  </g>
+  <g id="settings-tabs" role="navigation" aria-label="设置分类">
+    <text x="32" y="121" font-size="37" fill="#ecf5f2" font-weight="640" text-anchor="start">设置</text>
+    <rect x="32" y="148" width="190" height="526" fill="url(#as-rail)" stroke="#45605f" rx="16" stroke-opacity=".44"/>
+    <a href="Engines.dark.svg" xlink:href="Engines.dark.svg" aria-label="语音引擎" tabindex="-1">
+      <rect x="41" y="157" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="183" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">语音引擎</text>
+      <g transform="translate(54 168.5) scale(0.75)" aria-hidden="true">
+        <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Advanced%20Engines.dark.svg" xlink:href="Advanced%20Engines.dark.svg" aria-label="高级语音引擎" tabindex="-1" aria-current="page">
+      <rect x="41" y="204" width="172" height="41" fill="#2c5b4f" rx="10"/>
+      <text x="82" y="230" font-size="15" fill="#e9faf0" font-weight="650" text-anchor="start">高级语音引擎</text>
+      <g transform="translate(54 215.5) scale(0.75)" aria-hidden="true">
+        <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4" fill="none" stroke="#e9faf0" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Text%20API.dark.svg" xlink:href="Text%20API.dark.svg" aria-label="文本 API" tabindex="-1">
+      <rect x="41" y="251" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="277" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">文本 API</text>
+      <g transform="translate(54 262.5) scale(0.75)" aria-hidden="true">
+        <path d="M8 5H5v14h3m8-14h3v14h-3m-2-10-4 6" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Segmentation.dark.svg" xlink:href="Segmentation.dark.svg" aria-label="分段合并" tabindex="-1">
+      <rect x="41" y="298" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="324" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">分段合并</text>
+      <g transform="translate(54 309.5) scale(0.75)" aria-hidden="true">
+        <path d="M4 6h16M4 11h7m6 0h3M4 18h16m-6-9v4" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Network.dark.svg" xlink:href="Network.dark.svg" aria-label="网络" tabindex="-1">
+      <rect x="41" y="345" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="371" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">网络</text>
+      <g transform="translate(54 356.5) scale(0.75)" aria-hidden="true">
+        <path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4.5 4.5 0 0 1 6 0m-3 3.8h.01" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <path d="M222 166V649" fill="none" stroke="#45605f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.42"/>
+  </g>
+  <g transform="translate(223 19.24) scale(.87)" id="settings-content">
+    <g id="advanced-workspace" filter="url(#workspace-grayscale)" opacity="0.58" pointer-events="none" aria-disabled="true">
+      <g id="compiler-input">
+        <rect x="32" y="148" width="835" height="570" rx="17" fill="url(#as-surface)" stroke="#45605f"/>
+        <text x="56" y="188" font-size="19" font-weight="620" fill="#ecf5f2" text-anchor="start">Provider 生成器</text>
+        <text x="56" y="216" font-size="14" font-weight="440" fill="#b0c4c3" text-anchor="start">请先配置文本 API</text>
+        <rect x="711" y="200" width="132" height="34" rx="8" fill="#20363a" stroke="#45605f"/>
+        <text x="777.0" y="222" font-size="14" font-weight="580" fill="#ecf5f2" text-anchor="middle">配置文本 API</text>
+        <text x="56" y="246" font-size="14" font-weight="550" fill="#d4e4e0" text-anchor="start">厂商资料</text>
+        <rect x="56" y="256" width="787" height="234" rx="8" fill="#253d41" stroke="#45605f"/>
+        <text x="69" y="282" font-size="14" font-weight="500" fill="#b0c4c3" text-anchor="start">粘贴地址、请求结构和音频响应示例</text>
+        <text x="56" y="520" font-size="14" font-weight="550" fill="#d4e4e0" text-anchor="start">希望开放的设置</text>
+        <rect x="56" y="530" width="787" height="102" rx="8" fill="#253d41" stroke="#45605f"/>
+        <text x="69" y="556" font-size="14" font-weight="500" fill="#b0c4c3" text-anchor="start">例如固定音色和语速，只开放音调</text>
+        <rect x="56" y="654" width="106" height="40" rx="20" fill="#93d9b6"/>
+        <text x="109.0" y="679.0" font-size="14" font-weight="580" fill="#122f28" text-anchor="middle">生成草稿</text>
+      </g>
+      <g id="provider-draft">
+        <rect x="885" y="148" width="835" height="520" rx="17" fill="url(#as-surface)" stroke="#45605f"/>
+        <text x="909" y="188" font-size="19" font-weight="620" fill="#ecf5f2" text-anchor="start">Provider 草稿</text>
+        <text x="1696" y="188" font-size="14" font-weight="550" fill="#9be0be" text-anchor="end">新草稿</text>
+        <text x="909" y="229" font-size="14" font-weight="550" fill="#d4e4e0" text-anchor="start">已保存草稿</text>
+        <rect x="909" y="239" width="787" height="40" rx="8" fill="#253d41" stroke="#45605f"/>
+        <text x="922" y="265" font-size="14" font-weight="500" fill="#b0c4c3" text-anchor="start">选择草稿</text>
+        <path d="M1675 256l5 5 5-5" fill="none" stroke="#b0c4c3" stroke-width="1.5" stroke-linecap="round"/>
+        <text x="909" y="314" font-size="14" font-weight="550" fill="#d4e4e0" text-anchor="start">工作流 JSON</text>
+        <rect x="909" y="324" width="787" height="254" rx="8" fill="#253d41" stroke="#45605f"/>
+        <text x="922" y="350" font-size="14" font-weight="500" fill="#b0c4c3" text-anchor="start">生成草稿，或粘贴 Provider JSON</text>
+        <rect x="909" y="603" width="154" height="40" rx="8" fill="#20363a" stroke="#45605f"/>
+        <text x="986.0" y="628.0" font-size="14" font-weight="580" fill="#ecf5f2" text-anchor="middle">校验并保存草稿</text>
+      </g>
+    </g>
+    <g id="advanced-mode-control" transform="translate(-877 74)">
+      <text x="1670" y="114" text-anchor="end" font-size="15" fill="#d4e4e0" font-weight="520">高级模式</text>
+      <a href="Advanced%20Engines.Setup.dark.svg" xlink:href="Advanced%20Engines.Setup.dark.svg" aria-label="启用高级模式" tabindex="-1">
+        <rect x="1682" y="98" width="38" height="22" rx="11" fill="#3a5557" stroke="#45605f"/>
+        <circle cx="1693" cy="109" r="8" fill="#384e50"/>
+      </a>
+    </g>
+  </g>
+  <rect width="1752" height="842" fill="#081b1d" opacity=".59"/>
+  <g id="text-required-dialog" role="dialog" aria-label="请先配置文本 API" aria-modal="true">
+    <rect x="656" y="334" width="440" height="170" rx="19" fill="#233b3e" stroke="#45605f" filter="url(#as-overlay-shadow)"/>
+    <text x="676" y="370" font-size="20" fill="#ecf5f2" font-weight="650">请先配置文本 API</text>
+    <text x="676" y="402" font-size="14" fill="#b0c4c3" font-weight="450">保存通过连接测试的文本 API 后，即可启用高级模式。</text>
+    <a href="Advanced%20Engines.Off.dark.svg" xlink:href="Advanced%20Engines.Off.dark.svg" aria-label="取消">
+      <rect x="852" y="444" width="66" height="40" rx="8" fill="#20363a" stroke="#45605f"/>
+      <text x="885.0" y="469.0" font-size="14" fill="#d4e4e0" font-weight="560" text-anchor="middle">取消</text>
+    </a>
+    <a href="Text%20API.dark.svg" xlink:href="Text%20API.dark.svg" aria-label="去配置文本 API">
+      <rect x="929" y="444" width="147" height="40" rx="20" fill="#93d9b6"/>
+      <text x="1002.5" y="469.0" font-size="14" fill="#122f28" font-weight="560" text-anchor="middle">去配置文本 API</text>
+    </a>
+  </g>
+</svg>

@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1752" height="842" viewBox="0 0 1752 842" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
+  <title id="screen-title">Audiobook Studio · 语音引擎设置</title>
+  <desc id="screen-description">语音引擎设置的静态界面设计稿。画面中的书稿、进度与试听状态为示例。</desc>
+  <defs>
+    <linearGradient id="as-background" x1="0" y1="0" x2=".12" y2="1">
+      <stop offset="0" stop-color="#243b48"/>
+      <stop offset="0.22" stop-color="#233940"/>
+      <stop offset="0.47" stop-color="#20332f"/>
+      <stop offset="0.72" stop-color="#182c2f"/>
+      <stop offset="1" stop-color="#142527"/>
+    </linearGradient>
+    <radialGradient id="as-air" cx=".7" cy=".24" r=".72">
+      <stop stop-color="#74a6ab" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#74a6ab" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="as-warm" cx=".21" cy=".58" r=".7">
+      <stop stop-color="#708b62" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#708b62" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="as-surface" x2=".08" y2="1">
+      <stop stop-color="#20363a" stop-opacity=".93"/>
+      <stop offset="1" stop-color="#1c3032" stop-opacity=".91"/>
+    </linearGradient>
+    <linearGradient id="as-rail" x2="0" y2="1">
+      <stop stop-color="#233b3d" stop-opacity=".91"/>
+      <stop offset=".66" stop-color="#1d3131" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#1d3131" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="as-resume" x1="0" y1="0" x2="1" y2=".9">
+      <stop stop-color="#30564b"/>
+      <stop offset=".74" stop-color="#1c3032" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#2e494e" stop-opacity=".56"/>
+    </linearGradient>
+    <filter id="as-overlay-shadow" x="-30%" y="-35%" width="160%" height="185%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#081f20" flood-opacity=".4"/>
+    </filter>
+    <style>
+      a:focus-visible { outline: none; }
+      a:focus-visible &gt; rect:first-of-type { stroke: #9be0be; stroke-width: 1.7; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-background)"/>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-air)" pointer-events="none"/>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-warm)" pointer-events="none"/>
+  <g id="top-navigation">
+    <rect x="0" y="0" width="1752" height="68" fill="#182e35" fill-opacity=".38"/>
+    <path d="M0 67.5H1752" fill="none" stroke="#45605f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.63"/>
+    <a href="Library.dark.svg" aria-label="Audiobook Studio · 书库" xlink:href="Library.dark.svg">
+      <rect x="38" y="15" width="38" height="38" fill="#93d9b6" rx="12"/>
+      <g transform="translate(44.5 21.5) scale(1.0416666666666667)" aria-hidden="true">
+        <path d="M3 5.1c3.4-.4 6.4.8 9 3 2.6-2.2 5.6-3.4 9-3v13.6c-3.4-.3-6.4.9-9 2.8-2.6-1.9-5.6-3.1-9-2.8zM12 8.4v12.4m-6-11v5.2m3-3.8v4.3m6-5v5.2m3-6.3v4.8" fill="none" stroke="#122f28" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="89" y="41" fill="#ecf5f2" font-size="21" font-weight="650" letter-spacing="-.38">Audiobook Studio</text>
+    </a>
+    <g id="primary-navigation" role="navigation" aria-label="主导航">
+      <rect x="713" y="13" width="326" height="41" fill="#2e494e" rx="20.5" fill-opacity=".62" stroke="#45605f" stroke-opacity=".61"/>
+      <a href="Library.dark.svg" aria-label="书库" xlink:href="Library.dark.svg">
+        <rect x="717" y="17" width="106" height="33" fill="transparent" rx="16.5"/>
+        <g transform="translate(745 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M4 4h3v16H4zM10 6h3v14h-3zM16 4l2.8-.8 4 15.3-2.9.8z" fill="none" stroke="#b0c4c3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="767" y="38.5" fill="#b0c4c3" font-size="14" font-weight="530">书库</text>
+      </a>
+      <a href="Studio.dark.svg" aria-label="制作台" xlink:href="Studio.dark.svg">
+        <rect x="823" y="17" width="106" height="33" fill="transparent" rx="16.5"/>
+        <g transform="translate(844 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" fill="none" stroke="#b0c4c3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="866" y="38.5" fill="#b0c4c3" font-size="14" font-weight="530">制作台</text>
+      </a>
+      <a href="Engines.dark.svg" aria-label="设置" aria-current="page" xlink:href="Engines.dark.svg">
+        <rect x="929" y="17" width="106" height="33" fill="#30564b" rx="16.5"/>
+        <g transform="translate(957 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="979" y="38.5" fill="#9be0be" font-size="14" font-weight="680">设置</text>
+      </a>
+    </g>
+    <a href="Language%20Menu.dark.svg" id="language-control" aria-label="界面语言" aria-expanded="false" xlink:href="Language%20Menu.dark.svg">
+      <rect x="1530" y="15" width="140" height="38" fill="#2e494e" rx="19" stroke="#45605f" fill-opacity="0.65"/>
+      <g transform="translate(1540 26) scale(0.6666666666666666)" aria-hidden="true">
+        <path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18m0 0c-5.4 3.7-5.4 14.3 0 18m0-18c5.4 3.7 5.4 14.3 0 18M3 12h18" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1563" y="39.5" fill="#ecf5f2" font-size="14" font-weight="500">简体中文</text>
+      <g transform="translate(1649 27) scale(0.5833333333333334)" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" fill="none" stroke="#b0c4c3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Engines.light.svg" id="theme-control" aria-label="切换浅色主题" xlink:href="Engines.light.svg">
+      <rect x="1678" y="15" width="38" height="38" fill="#2e494e" rx="19" stroke="#45605f" fill-opacity="0.65"/>
+      <g transform="translate(1687 24) scale(0.8333333333333334)" aria-hidden="true">
+        <path d="M20.5 14.6A8.8 8.8 0 0 1 9.7 3.3 9.1 9.1 0 1 0 20.5 14.6Z" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+  </g>
+  <g id="settings-tabs" role="navigation" aria-label="设置分类">
+    <text x="32" y="121" font-size="37" fill="#ecf5f2" font-weight="640" text-anchor="start">设置</text>
+    <rect x="32" y="148" width="190" height="526" fill="url(#as-rail)" stroke="#45605f" rx="16" stroke-opacity=".44"/>
+    <a href="Engines.dark.svg" xlink:href="Engines.dark.svg" aria-label="语音引擎" aria-current="page">
+      <rect x="41" y="157" width="172" height="41" fill="#2c5b4f" rx="10"/>
+      <text x="82" y="183" font-size="15" fill="#e9faf0" font-weight="650" text-anchor="start">语音引擎</text>
+      <g transform="translate(54 168.5) scale(0.75)" aria-hidden="true">
+        <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" fill="none" stroke="#e9faf0" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Advanced%20Engines.dark.svg" xlink:href="Advanced%20Engines.dark.svg" aria-label="高级语音引擎">
+      <rect x="41" y="204" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="230" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">高级语音引擎</text>
+      <g transform="translate(54 215.5) scale(0.75)" aria-hidden="true">
+        <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Text%20API.dark.svg" xlink:href="Text%20API.dark.svg" aria-label="文本 API">
+      <rect x="41" y="251" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="277" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">文本 API</text>
+      <g transform="translate(54 262.5) scale(0.75)" aria-hidden="true">
+        <path d="M8 5H5v14h3m8-14h3v14h-3m-2-10-4 6" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Segmentation.dark.svg" xlink:href="Segmentation.dark.svg" aria-label="分段合并">
+      <rect x="41" y="298" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="324" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">分段合并</text>
+      <g transform="translate(54 309.5) scale(0.75)" aria-hidden="true">
+        <path d="M4 6h16M4 11h7m6 0h3M4 18h16m-6-9v4" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Network.dark.svg" xlink:href="Network.dark.svg" aria-label="网络">
+      <rect x="41" y="345" width="172" height="41" fill="transparent" rx="10"/>
+      <text x="82" y="371" font-size="15" fill="#ecf5f2" font-weight="510" text-anchor="start">网络</text>
+      <g transform="translate(54 356.5) scale(0.75)" aria-hidden="true">
+        <path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4.5 4.5 0 0 1 6 0m-3 3.8h.01" fill="none" stroke="#9be0be" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <path d="M222 166V649" fill="none" stroke="#45605f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.42"/>
+  </g>
+  <g transform="translate(223 19.24) scale(.87)" id="settings-content">
+    <g id="provider-profiles">
+      <rect x="32" y="148" width="330" height="631" rx="17" fill="url(#as-surface)" stroke="#45605f"/>
+      <rect x="54" y="169" width="32" height="32" rx="8" fill="#30564b"/>
+      <g transform="translate(61.04 176.04) scale(0.75)">
+        <path d="M4 4v16 M8 4v16 M12 6v14 M16 4l5 15" stroke="#9be0be" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="98" y="191" font-size="18" fill="#ecf5f2" font-weight="600">已保存的引擎</text>
+      <rect x="305" y="168" width="32" height="32" rx="8" fill="#253d41" stroke="#45605f"/>
+      <g transform="translate(312 175) scale(0.75)">
+        <path d="M12 5v14 M5 12h14" stroke="#b0c4c3" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <rect x="45" y="227" width="304" height="77" rx="8" fill="#30564b"/>
+      <rect x="45" y="244" width="3" height="44" rx="2" fill="#9be0be"/>
+      <g transform="translate(61 245) scale(0.75)">
+        <path d="M3 10v4 M7.5 6v12 M12 2.5v19 M16.5 6v12 M21 10v4" stroke="#9be0be" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="89" y="258" font-size="17" fill="#9be0be" font-weight="600">OpenAI 兼容</text>
+      <text x="89" y="281" font-size="14" fill="#b0c4c3" font-weight="400">api.openai.com</text>
+      <rect x="280" y="243" width="40" height="24" rx="6" fill="#30564b"/>
+      <text x="288" y="259.5" font-size="12" fill="#9be0be" font-weight="550">默认</text>
+      <g transform="translate(61 337) scale(0.75)">
+        <path d="M9 8l2.5-2.5a4.2 4.2 0 0 1 6 6L15 14 M9 10l-2.5 2.5a4.2 4.2 0 1 0 6 6L15 16 M8.5 15.5l7-7" stroke="#b0c4c3" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="89" y="350" font-size="17" fill="#ecf5f2" font-weight="600">硅基流动</text>
+      <text x="89" y="373" font-size="14" fill="#b0c4c3" font-weight="400">api.siliconflow.cn</text>
+    </g>
+    <g id="connection-form">
+      <rect x="380" y="148" width="761" height="631" rx="17" fill="url(#as-surface)" stroke="#45605f"/>
+      <rect x="404" y="169" width="32" height="32" rx="8" fill="#30564b"/>
+      <g transform="translate(411.04 176.04) scale(0.75)">
+        <path d="M4 6h7 M15 6h5 M4 12h2 M10 12h10 M4 18h10 M18 18h2 M11 4v4 M7 10v4 M15 16v4" stroke="#9be0be" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="448" y="191" font-size="18" fill="#ecf5f2" font-weight="600">连接设置</text>
+      <a href="Engines.Delete.dark.svg" xlink:href="Engines.Delete.dark.svg" aria-label="删除引擎" id="delete-engine">
+        <rect x="1017" y="166" width="100" height="38" rx="8" fill="#20363a" stroke="#ffb7bf"/>
+        <text x="1067.0" y="190.0" font-size="14" fill="#ffb7bf" font-weight="600" text-anchor="middle">删除引擎</text>
+      </a>
+      <text x="405" y="243" font-size="14" fill="#b0c4c3" font-weight="520">配置名称</text>
+      <rect x="405" y="255" width="340" height="43" rx="7" fill="#253d41" stroke="#45605f"/>
+      <text x="418" y="281.9" font-size="15" fill="#d4e4e0" font-weight="450">OpenAI 兼容</text>
+      <text x="762" y="243" font-size="14" fill="#b0c4c3" font-weight="520">协议</text>
+      <rect x="762" y="255" width="355" height="43" rx="7" fill="#253d41" stroke="#45605f"/>
+      <text x="775" y="281.9" font-size="15" fill="#d4e4e0" font-weight="450">OpenAI 兼容 TTS</text>
+      <g transform="translate(1088 268.5) scale(0.67)">
+        <path d="M6 9l6 6 6-6" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="405" y="333" font-size="14" fill="#b0c4c3" font-weight="520">API 根地址</text>
+      <rect x="405" y="345" width="712" height="43" rx="7" fill="#253d41" stroke="#45605f"/>
+      <text x="418" y="371.9" font-size="15" fill="#d4e4e0" font-weight="450" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">https://api.openai.com/v1</text>
+      <text x="405" y="425" font-size="14" fill="#b0c4c3" font-weight="520">Token</text>
+      <rect x="405" y="437" width="712" height="43" rx="7" fill="#253d41" stroke="#45605f"/>
+      <text x="418" y="463.9" font-size="15" fill="#d4e4e0" font-weight="450">••••  ••••  ••••  ••••</text>
+      <g transform="translate(1088 450.5) scale(0.67)">
+        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z M12 9.5a2.5 2.5 0 1 0 .01 0" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="405" y="518" font-size="14" fill="#b0c4c3" font-weight="520">模型</text>
+      <rect x="405" y="530" width="340" height="43" rx="7" fill="#253d41" stroke="#45605f"/>
+      <text x="418" y="556.9" font-size="15" fill="#d4e4e0" font-weight="450" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">gpt-4o-mini-tts</text>
+      <text x="762" y="518" font-size="14" fill="#b0c4c3" font-weight="520">默认音色</text>
+      <rect x="762" y="530" width="355" height="43" rx="7" fill="#253d41" stroke="#45605f"/>
+      <text x="775" y="556.9" font-size="15" fill="#d4e4e0" font-weight="450">Coral</text>
+      <g transform="translate(1088 543.5) scale(0.67)">
+        <path d="M6 9l6 6 6-6" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="405" y="611" font-size="14" fill="#b0c4c3" font-weight="520">音频格式</text>
+      <rect x="405" y="623" width="340" height="43" rx="7" fill="#253d41" stroke="#45605f"/>
+      <text x="418" y="649.9" font-size="15" fill="#d4e4e0" font-weight="450">MP3</text>
+      <g transform="translate(716 636.5) scale(0.67)">
+        <path d="M6 9l6 6 6-6" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <path d="M405 692L1116 692" stroke="#384e50" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="970" y="713" width="147" height="41" rx="21" fill="#93d9b6"/>
+      <text x="1043.5" y="738.9" font-size="15" fill="#122f28" font-weight="550" text-anchor="middle">保存配置</text>
+    </g>
+    <g id="engine-preview">
+      <rect x="1159" y="148" width="561" height="631" rx="17" fill="url(#as-surface)" stroke="#45605f"/>
+      <rect x="1184" y="169" width="32" height="32" rx="8" fill="#294b41"/>
+      <g transform="translate(1191.04 176.04) scale(0.75)">
+        <path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2 M3.5 12.5h3v7h-2c-1 0-1.5-.7-1.5-1.8v-3.5c0-1 .1-1.5.5-1.7z M20.5 12.5h-3v7h2c1 0 1.5-.7 1.5-1.8v-3.5c0-1-.1-1.5-.5-1.7z" stroke="#addfc7" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1228" y="191" font-size="18" fill="#ecf5f2" font-weight="600">引擎试听</text>
+      <text x="1184" y="243" font-size="14" fill="#b0c4c3" font-weight="520">试听文本</text>
+      <rect x="1184" y="255" width="511" height="130" rx="8" fill="#253d41" stroke="#45605f"/>
+      <text x="1200" y="292" font-size="18" fill="#ecf5f2" font-weight="400">退潮了。灯塔脚下，最后一班渡船</text>
+      <text x="1200" y="324" font-size="18" fill="#ecf5f2" font-weight="400">正缓缓离开码头。</text>
+      <rect x="1184" y="407" width="136" height="38" rx="8" fill="#30564b"/>
+      <g transform="translate(1212.5 418) scale(0.67)">
+        <path d="M3 10v4 M7.5 6v12 M12 2.5v19 M16.5 6v12 M21 10v4" stroke="#9be0be" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1235.5" y="431.04" font-size="14" fill="#9be0be" font-weight="550">合成试听</text>
+      <path d="M1184 473L1695 473" stroke="#384e50" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="1184" y="517" font-size="17" fill="#ecf5f2" font-weight="560">试听结果</text>
+      <rect x="1574" y="496" width="92" height="24" rx="6" fill="#294b41"/>
+      <g transform="translate(1581 502) scale(0.5)">
+        <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#addfc7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1598" y="512.5" font-size="12" fill="#addfc7" font-weight="550">音频可播放</text>
+      <circle cx="1207" cy="576" r="23" fill="#93d9b6"/>
+      <g transform="translate(1197.34 566.34) scale(0.81)">
+        <path d="M7 4.8a.9.9 0 0 1 1.4-.8l12 7.3a.9.9 0 0 1 0 1.5l-12 7.3a.9.9 0 0 1-1.4-.8z" fill="#122f28"/>
+      </g>
+      <path d="M1252 574.0L1679 574.0" stroke="#577b76" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1252.0 573.0v2.0" stroke="#9be0be" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1256.1 572.3v3.5 M1260.1 571.9v4.2 M1264.2 570.1v7.9 M1268.3 566.3v15.3 M1272.3 567.5v13.1 M1276.4 562.6v22.7 M1280.5 567.3v13.3 M1284.5 566.8v14.3 M1288.6 568.8v10.3 M1292.7 569.3v9.3 M1296.7 566.7v14.5 M1300.8 567.8v12.3 M1304.9 562.3v23.3 M1308.9 564.6v18.8 M1313.0 562.0v24.0 M1317.1 561.5v25.1 M1321.1 567.8v12.4 M1325.2 562.3v23.5 M1329.3 568.0v11.9 M1333.3 564.4v19.2 M1337.4 563.1v21.8 M1341.5 564.8v18.5 M1345.5 557.2v33.5 M1349.6 562.7v22.7 M1353.7 553.5v41.0 M1357.7 558.2v31.6 M1361.8 555.6v36.8 M1365.9 556.0v36.0 M1369.9 561.7v24.7 M1374.0 559.5v29.0 M1378.1 566.1v15.7 M1382.1 565.5v17.0 M1386.2 568.1v11.8 M1390.3 569.8v8.4 M1394.3 567.1v13.8 M1398.4 570.9v6.1 M1402.5 563.6v20.9 M1406.5 565.2v17.5 M1410.6 567.1v13.9 M1414.7 567.1v13.8 M1418.7 571.1v5.8 M1422.8 569.4v9.3 M1426.9 570.7v6.7 M1430.9 567.5v13.0 M1435.0 566.7v14.5 M1439.1 565.0v17.9 M1443.1 561.0v26.0 M1447.2 563.2v21.5 M1451.3 557.2v33.7 M1455.3 560.2v27.6 M1459.4 559.0v30.0 M1463.5 557.2v33.7 M1467.5 567.2v13.6 M1471.6 559.9v28.3 M1475.7 567.0v13.9 M1479.7 566.7v14.6 M1483.8 567.8v12.4 M1487.9 570.8v6.3 M1491.9 568.7v10.6 M1496.0 570.2v7.6 M1500.1 564.5v18.9 M1504.1 566.6v14.8 M1508.2 565.9v16.1 M1512.3 568.2v11.6 M1516.3 570.1v7.8 M1520.4 568.2v11.7 M1524.5 568.0v12.0 M1528.5 563.6v20.8 M1532.6 560.9v26.1 M1536.7 563.0v22.1 M1540.7 553.9v40.2 M1544.8 565.9v16.3 M1548.9 557.5v33.1 M1552.9 561.9v24.2 M1557.0 566.5v15.0 M1561.1 566.1v15.8 M1565.1 571.2v5.7 M1569.2 569.8v8.4 M1573.3 571.6v4.9 M1577.3 568.5v10.9 M1581.4 567.4v13.1 M1585.5 564.9v18.1 M1589.5 562.8v22.3 M1593.6 566.2v15.5 M1597.7 566.5v15.1 M1601.7 569.7v8.6 M1605.8 571.0v6.0 M1609.9 570.2v7.7 M1613.9 572.2v3.6 M1618.0 566.8v14.4 M1622.1 567.4v13.1 M1626.1 564.4v19.1 M1630.2 560.3v27.3 M1634.3 565.6v16.7 M1638.3 558.2v31.6 M1642.4 566.9v14.3 M1646.5 561.9v24.1 M1650.5 567.8v12.4 M1654.6 567.8v12.4 M1658.7 569.9v8.1 M1662.7 571.5v5.0 M1666.8 571.9v4.2 M1670.9 572.8v2.5 M1674.9 572.8v2.3 M1679.0 572.9v2.2" stroke="#577b76" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1252.00 550v48" stroke="#9be0be" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="1252" cy="551" r="2.6" fill="#9be0be"/>
+      <text x="1185" y="641" font-size="14" fill="#b0c4c3" font-weight="400">Coral  ·  MP3</text>
+      <text x="1695" y="641" font-size="14" fill="#b0c4c3" font-weight="470" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">00:00 / 00:06</text>
+    </g>
+  </g>
+</svg>

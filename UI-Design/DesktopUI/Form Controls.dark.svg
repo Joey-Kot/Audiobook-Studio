@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="324" viewBox="0 0 1128 324" role="img" aria-labelledby="title description" xml:lang="zh-CN" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" data-design="v2">
+  <title id="title">Audiobook Studio · 编辑框与下拉菜单</title>
+  <desc id="description">左侧为聚焦的厂商资料编辑框。右侧为已保存草稿菜单。过长的单行名称以省略号收尾，悬停时显示全文。</desc>
+  <defs>
+    <filter id="menu-shadow" x="-10%" y="-35%" width="120%" height="180%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+    <style>
+      .panel { fill: url(#as-surface); stroke: #45605f; }
+      .menu { fill: #233b3e; stroke: #45605f; filter: url(#as-overlay-shadow); }
+      .field { fill: #253d41; stroke: #7cafa3; }
+      .heading { fill: #ecf5f2; font-size: 19px; font-weight: 650; }
+      .label { fill: #b0c4c3; font-size: 14px; font-weight: 560; }
+      .value { fill: #ecf5f2; font-size: 15px; }
+      .muted { fill: #9ab4b4; }
+      .selected { fill: #30564b; }
+      .selected-value { fill: #9be0be; font-weight: 570; }
+    </style>
+    <linearGradient id="as-background" x1="0" y1="0" x2=".12" y2="1">
+      <stop offset="0" stop-color="#243b48"/>
+      <stop offset="0.22" stop-color="#233940"/>
+      <stop offset="0.47" stop-color="#20332f"/>
+      <stop offset="0.72" stop-color="#182c2f"/>
+      <stop offset="1" stop-color="#142527"/>
+    </linearGradient>
+    <radialGradient id="as-air" cx=".7" cy=".24" r=".72">
+      <stop stop-color="#74a6ab" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#74a6ab" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="as-warm" cx=".21" cy=".58" r=".7">
+      <stop stop-color="#708b62" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#708b62" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="as-surface" x2=".08" y2="1">
+      <stop stop-color="#20363a" stop-opacity=".93"/>
+      <stop offset="1" stop-color="#1c3032" stop-opacity=".91"/>
+    </linearGradient>
+    <linearGradient id="as-rail" x2="0" y2="1">
+      <stop stop-color="#233b3d" stop-opacity=".91"/>
+      <stop offset=".66" stop-color="#1d3131" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#1d3131" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="as-resume" x1="0" y1="0" x2="1" y2=".9">
+      <stop stop-color="#30564b"/>
+      <stop offset=".74" stop-color="#1c3032" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#2e494e" stop-opacity=".56"/>
+    </linearGradient>
+    <filter id="as-overlay-shadow" x="-30%" y="-35%" width="160%" height="185%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#081f20" flood-opacity=".4"/>
+    </filter>
+    <style>
+      a:focus-visible { outline: none; }
+      a:focus-visible &gt; rect:first-of-type { stroke: #9be0be; stroke-width: 1.7; }
+    </style>
+  </defs>
+  <rect width="1128" height="324" fill="url(#as-background)"/>
+  <rect x="0" y="0" width="1128" height="324" fill="url(#as-air)" pointer-events="none"/>
+  <rect x="0" y="0" width="1128" height="324" fill="url(#as-warm)" pointer-events="none"/>
+  <g id="focused-editor">
+    <rect class="panel" x="24.5" y="24.5" width="423" height="275" rx="13"/>
+    <text class="heading" x="44" y="59">编辑框焦点</text>
+    <text class="label" x="44" y="93">厂商资料</text>
+    <rect class="field" x="44.5" y="105.5" width="383" height="167" rx="8"/>
+    <text class="value muted" x="57" y="131">粘贴地址、请求结构和音频响应示例</text>
+    <path d="M56 115v19" stroke="#ecf5f2"/>
+    <path d="m416 267 5-5m-1 6 3-3" fill="none" stroke="#8ca4a6" opacity="0.55" stroke-linecap="round"/>
+  </g>
+  <g id="open-menu-samples">
+    <rect class="panel" x="464.5" y="24.5" width="639" height="275" rx="13"/>
+    <text class="heading" x="484" y="59">下拉菜单</text>
+    <g id="saved-drafts">
+      <text class="label" x="484" y="93">已保存草稿</text>
+      <rect class="field" x="484.5" y="105.5" width="291" height="41" rx="8"/>
+      <text class="value" x="497" y="132">MiniMax 旁白</text>
+      <path d="m750 129 5-5 5 5" fill="none" stroke="#8ca4a6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="menu" x="484.5" y="153.5" width="291" height="119" rx="10"/>
+      <rect class="selected" x="490" y="159" width="280" height="36" rx="6"/>
+      <text class="value selected-value" x="502" y="182">MiniMax 旁白</text>
+      <path d="m742 177 4 4 8-8" fill="none" stroke="#9be0be" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="long-draft-option" aria-label="长篇中文旁白 · 分章节保留停顿的朗读草稿">
+        <rect x="490" y="195" width="280" height="36" rx="6" fill="#253d41"/>
+        <text class="value" x="502" y="218">长篇中文旁白 · 分章节保留停顿…</text>
+      </g>
+      <text class="value" x="502" y="254">英文朗读草稿</text>
+    </g>
+    <g id="empty-drafts">
+      <text class="label" x="792" y="93">已保存草稿</text>
+      <rect class="field" x="792.5" y="105.5" width="291" height="41" rx="8"/>
+      <text class="value muted" x="805" y="132">选择草稿</text>
+      <path d="m1058 129 5-5 5 5" fill="none" stroke="#8ca4a6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="menu" x="792.5" y="153.5" width="291" height="45" rx="10"/>
+      <text class="value muted" x="805" y="182">暂无草稿</text>
+    </g>
+    <g id="overflow-tooltip" transform="translate(790 193)" pointer-events="none">
+      <path d="M12 .5h280A11.5 11.5 0 0 1 303.5 12v16A11.5 11.5 0 0 1 292 39.5H12A11.5 11.5 0 0 1 .5 28v-3l-7-5 7-5v-3A11.5 11.5 0 0 1 12 .5Z"
+        fill="#28433f" stroke="#52796c" stroke-linejoin="round" filter="url(#menu-shadow)"/>
+      <text class="value" x="13" y="25" style="font-size:14px;font-weight:610">长篇中文旁白 · 分章节保留停顿的朗读草稿</text>
+    </g>
+  </g>
+</svg>

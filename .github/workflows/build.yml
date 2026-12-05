@@ -1,0 +1,247 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main, dev]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') && 'Latest' || github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev' }}
+
+jobs:
+  test:
+    name: Rust checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Run tests with an empty PATH
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: env PATH=
+        run: cargo test --locked --all-targets
+
+  build:
+    name: Package ${{ matrix.os }} ${{ matrix.arch }}
+    needs: test
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, arch: x86_64, runner: ubuntu-24.04, target: x86_64-unknown-linux-musl }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
+          - { os: windows, arch: x86_64, runner: ubuntu-24.04, target: x86_64-pc-windows-gnullvm }
+          - { os: windows, arch: arm64, runner: ubuntu-24.04, target: aarch64-pc-windows-gnullvm }
+          - { os: macos, arch: x86_64, runner: macos-15-intel, target: x86_64-apple-darwin }
+          - { os: macos, arch: arm64, runner: macos-15, target: aarch64-apple-darwin }
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE_OS: ${{ matrix.os }}
+      TARGET: ${{ matrix.target }}
+      BINARY: ${{ matrix.os == 'windows' && 'audiobook-studio.exe' || 'audiobook-studio' }}
+      ARCHIVE_PATH: target/packages/audiobook-studio-${{ matrix.os }}-${{ matrix.arch }}.${{ matrix.os == 'windows' && 'zip' || 'tar.gz' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install target toolchain
+        run: |
+          rustup toolchain install --no-self-update
+          rustup target add "$TARGET"
+      - name: Install musl C compiler
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+      - name: Install LLVM-MinGW
+        if: matrix.os == 'windows'
+        run: |
+          version=20261202
+          archive="llvm-mingw-$version-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          wget -q --timeout=60 --tries=3 -O "$RUNNER_TEMP/$archive" "https://github.com/mstorsjo/llvm-mingw/releases/download/$version/$archive"
+          printf '%s  %s\n' a6e2251b0e80035795726afe6b8f5be7c095826ff28434188ce18c4b82f0802b "$RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          printf '%s\n' "$RUNNER_TEMP/${archive%.tar.xz}/bin" >> "$GITHUB_PATH"
+      - name: Build and check the executable
+        run: |
+          if [[ "$PACKAGE_OS" == linux ]]; then
+            export "CC_${TARGET//-/_}=musl-gcc"
+          elif [[ "$PACKAGE_OS" == windows ]]; then
+            key=${TARGET//-/_}
+            compiler="${TARGET%%-*}-w64-mingw32-clang"
+            export "CC_${key}=$compiler" "AR_${key}=llvm-ar"
+            export "CARGO_TARGET_${key^^}_LINKER=$compiler"
+          elif [[ "$PACKAGE_OS" == macos ]]; then
+            deployment=$(rustc --print deployment-target --target "$TARGET")
+            export "MACOSX_DEPLOYMENT_TARGET=${deployment#*=}"
+          fi
+          cargo build --locked --release --target "$TARGET" --target-dir target
+          if [[ "$PACKAGE_OS" == windows ]]; then
+            llvm-objdump -p "target/$TARGET/release/$BINARY" > "$RUNNER_TEMP/imports.txt"
+            if grep -Ei 'DLL Name: (lib)?(avcodec|avformat|avutil|swresample|mp3lame|unwind)' "$RUNNER_TEMP/imports.txt"; then
+              exit 1
+            fi
+          else
+            "./target/$TARGET/release/$BINARY" --version
+          fi
+      - name: Package executable, license and documentation
+        run: |
+          printf '\nCorresponding Audiobook Studio source for this build\nhttps://github.com/%s/archive/%s.tar.gz\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> NOTICE
+          bash scripts/package.sh "target/$TARGET/release/$BINARY" "$ARCHIVE_PATH"
+      - name: Upload package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.ARCHIVE_PATH }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-smoke:
+    name: Check the Windows executables
+    needs: build
+    runs-on: windows-11-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: packages
+          pattern: audiobook-studio-windows-*
+          merge-multiple: true
+          skip-decompress: true
+      - name: Run both Windows executables
+        shell: pwsh
+        run: |
+          foreach ($arch in @("x86_64", "arm64")) {
+            Expand-Archive "packages/audiobook-studio-windows-$arch.zip" "packages/$arch"
+            & "./packages/$arch/audiobook-studio.exe" --version
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  release:
+    name: Publish release packages
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/v'))
+    needs: [build, windows-smoke]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download all six packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: packages
+          pattern: audiobook-studio-*
+          merge-multiple: true
+          skip-decompress: true
+      - name: Publish GitHub Release
+        shell: bash
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_type == 'branch' && 'Latest' || github.ref_name }}
+          RELEASE_BRANCH: ${{ github.ref_name }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          packages=(
+            audiobook-studio-linux-{x86_64,arm64}.tar.gz
+            audiobook-studio-macos-{x86_64,arm64}.tar.gz
+            audiobook-studio-windows-{x86_64,arm64}.zip
+          )
+          assets=()
+          for package in "${packages[@]}"; do
+            if [[ ! -s "$package" ]]; then
+              printf 'Missing or empty release package: %s\n' "$package" >&2
+              exit 1
+            fi
+            sha256sum -- "$package" > "$package.sha256"
+            assets+=("$package" "$package.sha256")
+          done
+
+          if ! release=$(gh release view "$RELEASE_TAG" --json assets,isDraft 2>&1); then
+            if [[ "$release" != 'release not found' ]]; then
+              printf '%s\n' "$release" >&2
+              exit 1
+            fi
+            release=''
+          fi
+
+          source_notes="[Corresponding source](https://github.com/$GH_REPO/archive/$RELEASE_SHA.tar.gz)"
+          if [[ "$RELEASE_TAG" == Latest ]]; then
+            git_api="repos/$GH_REPO/git"
+            ref="refs/tags/$RELEASE_TAG"
+            tag_sha=$(gh api "$git_api/matching-refs/tags/$RELEASE_TAG" \
+              --jq ".[] | select(.ref == \"$ref\") | .object.sha")
+
+            if [[ -n "$release" ]]; then
+              gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
+            fi
+            if [[ -z "$tag_sha" ]]; then
+              gh api --method POST "$git_api/refs" -f ref="$ref" -f sha="$RELEASE_SHA" --silent
+            elif [[ "$tag_sha" != "$RELEASE_SHA" ]]; then
+              gh api --method PATCH "$git_api/$ref" -f sha="$RELEASE_SHA" -F force=true --silent
+            fi
+
+            notes=$(printf 'Latest successful build of %s at %s.\n\n%s' "$RELEASE_BRANCH" "$RELEASE_SHA" "$source_notes")
+            if [[ -n "$release" ]]; then
+              gh release edit "$RELEASE_TAG" --title "$RELEASE_TAG" --latest --draft=false \
+                --prerelease=false --notes "$notes"
+            else
+              gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag \
+                --title "$RELEASE_TAG" --latest --notes "$notes"
+            fi
+            exit 0
+          fi
+
+          if [[ -z "$release" ]]; then
+            gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag \
+              --title "$RELEASE_TAG" --latest=false --generate-notes --notes "$source_notes"
+            exit 0
+          fi
+
+          has_asset() {
+            jq -e --arg name "$1" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null
+          }
+
+          missing=()
+          for package in "${packages[@]}"; do
+            checksum="$package.sha256"
+            if has_asset "$package"; then
+              if has_asset "$checksum"; then
+                continue
+              fi
+              # A rebuilt archive can differ from the archive already on the release.
+              digest=$(gh release download "$RELEASE_TAG" --pattern "$package" --output - | sha256sum)
+              printf '%s  %s\n' "${digest%% *}" "$package" > "$checksum"
+            else
+              missing+=("$package")
+              if has_asset "$checksum"; then
+                gh release upload "$RELEASE_TAG" "$checksum" --clobber
+                continue
+              fi
+            fi
+            missing+=("$checksum")
+          done
+          if (( ${#missing[@]} > 0 )); then
+            gh release upload "$RELEASE_TAG" "${missing[@]}"
+          fi
+          if jq -e '.isDraft' <<< "$release" >/dev/null; then
+            gh release edit "$RELEASE_TAG" --draft=false --latest=false
+          fi

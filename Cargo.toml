@@ -1,0 +1,45 @@
+[package]
+name = "audiobook-studio"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Create audiobooks with cloud text-to-speech services"
+license = "GPL-3.0-or-later"
+authors = ["Joey Kot <joey.kot.x@gmail.com>"]
+
+[dependencies]
+anyhow = "1"
+async-stream = "0.3"
+axum = "0.8"
+base64 = "0.22"
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "6"
+eventsource-stream = "0.2"
+futures-util = "0.3"
+hex = "0.4"
+hmac = "0.12"
+httpdate = "1"
+jsonwebtoken = "9"
+percent-encoding = "2"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "json", "multipart", "stream"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+schemars = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+thiserror = "2"
+time = { version = "0.3", features = ["formatting", "macros"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time", "io-util", "fs"] }
+tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["fs"] }
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
+[build-dependencies]
+cc = "1"
+

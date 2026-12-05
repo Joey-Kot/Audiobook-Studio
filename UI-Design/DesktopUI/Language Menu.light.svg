@@ -1,0 +1,543 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1752" height="842" viewBox="0 0 1752 842" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
+  <title id="screen-title">Audiobook Studio · 界面语言</title>
+  <desc id="screen-description">顶栏语言菜单展开，显示六种界面语言和当前选项。</desc>
+  <defs>
+    <linearGradient id="as-background" x1="0" y1="0" x2=".12" y2="1">
+      <stop offset="0" stop-color="#bed6df"/>
+      <stop offset="0.22" stop-color="#e2f2f5"/>
+      <stop offset="0.47" stop-color="#f2f4e9"/>
+      <stop offset="0.72" stop-color="#e0e8e1"/>
+      <stop offset="1" stop-color="#c7d8d9"/>
+    </linearGradient>
+    <radialGradient id="as-air" cx=".7" cy=".24" r=".72">
+      <stop stop-color="#e9feff" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#e9feff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="as-warm" cx=".21" cy=".58" r=".7">
+      <stop stop-color="#fff5dc" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#fff5dc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="as-surface" x2=".08" y2="1">
+      <stop stop-color="#ffffff" stop-opacity=".83"/>
+      <stop offset="1" stop-color="#f3f8f5" stop-opacity=".61"/>
+    </linearGradient>
+    <linearGradient id="as-rail" x2="0" y2="1">
+      <stop stop-color="#eff8f4" stop-opacity=".82"/>
+      <stop offset=".66" stop-color="#dcebe7" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#dcebe7" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="as-resume" x1="0" y1="0" x2="1" y2=".9">
+      <stop stop-color="#dfefe7"/>
+      <stop offset=".74" stop-color="#f3f8f5" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#f7fffd" stop-opacity=".56"/>
+    </linearGradient>
+    <filter id="as-overlay-shadow" x="-30%" y="-35%" width="160%" height="185%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#081f20" flood-opacity=".21"/>
+    </filter>
+    <style>
+      a:focus-visible { outline: none; }
+      a:focus-visible &gt; rect:first-of-type { stroke: #216450; stroke-width: 1.7; }
+    </style>
+    <clipPath id="art-cover-edge">
+      <rect width="240" height="312" rx="11"/>
+    </clipPath>
+    <filter id="art-cover-shadow" x="-19%" width="138%" y="-13%" height="135%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#12342d" flood-opacity=".23"/>
+    </filter>
+    <filter id="art-paper-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <linearGradient id="art-tide-sky" x2=".2" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#112a43"/>
+      <stop offset=".53" stop-color="#386d7c"/>
+      <stop offset="1" stop-color="#1d495a"/>
+    </linearGradient>
+    <linearGradient id="art-tide-sea" x2="0" y2="1">
+      <stop stop-color="#2e6576"/>
+      <stop offset=".48" stop-color="#153c5a"/>
+      <stop offset="1" stop-color="#14263e"/>
+    </linearGradient>
+    <radialGradient id="art-tide-halo">
+      <stop stop-color="#f2bc77" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#e5b58a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="art-tide-sun" x2=".16" y2="1">
+      <stop stop-color="#f9e3b6"/>
+      <stop offset="1" stop-color="#cb8263"/>
+    </linearGradient>
+    <linearGradient id="art-valley-sky" x1=".24" y1="0" x2=".6" y2="1">
+      <stop stop-color="#244b48"/>
+      <stop offset=".49" stop-color="#698c70"/>
+      <stop offset="1" stop-color="#e2d59b"/>
+    </linearGradient>
+    <radialGradient id="art-valley-glow" cx=".62" cy=".6" r=".55">
+      <stop stop-color="#f9dca0" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#e6d39f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="art-city-sky" x1=".38" x2=".5" y2="1">
+      <stop stop-color="#171b38"/>
+      <stop offset=".5" stop-color="#403856"/>
+      <stop offset=".72" stop-color="#925c6a"/>
+      <stop offset="1" stop-color="#2c3252"/>
+    </linearGradient>
+    <linearGradient id="art-city-water" x2="0" y2="1">
+      <stop stop-color="#704a67"/>
+      <stop offset="1" stop-color="#172b4d"/>
+    </linearGradient>
+    <radialGradient id="art-city-glow">
+      <stop stop-color="#edb2a1" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#edb2a1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="art-herb-paper" x2=".9" y2="1">
+      <stop stop-color="#f7ebc9"/>
+      <stop offset=".56" stop-color="#e8d5a8"/>
+      <stop offset="1" stop-color="#bba477"/>
+    </linearGradient>
+    <linearGradient id="art-leaf-fill" x2="1" y2="1">
+      <stop stop-color="#91a477"/>
+      <stop offset=".78" stop-color="#47694b"/>
+      <stop offset="1" stop-color="#31563e"/>
+    </linearGradient>
+    <g id="leaf-silhouette">
+      <path d="M0 0C-19-10-21-38-8-57 10-51 21-24 1-1Z" fill="url(#art-leaf-fill)" stroke="#3b5b40" stroke-width="1"/>
+      <path d="M0 0C-6-20-9-36-8-54M-6-21l-9-8m8 0 7-12m-7 2-7-7m12 32 8-15" fill="none" stroke="#decb9d" stroke-opacity=".65" stroke-width=".9" stroke-linecap="round"/>
+    </g>
+    <g id="art-cover-tide" clip-path="url(#art-cover-edge)">
+      <rect width="240" height="312" fill="url(#art-tide-sky)"/>
+      <circle cx="165" cy="115" r="91" fill="url(#art-tide-halo)"/>
+      <circle cx="165" cy="114" r="44" fill="url(#art-tide-sun)"/>
+      <g fill="none" stroke="#f5d4ad" stroke-opacity=".38">
+        <circle cx="165" cy="114" r="54"/>
+        <circle cx="165" cy="114" r="63" stroke-dasharray="2 6"/>
+        <path d="M15 150c52-10 90 4 135-3s61-8 101-4 M-12 162c52-4 81 5 127 3s111-12 141-8"/>
+      </g>
+      <path d="M-14 181Q25 149 66 164T147 161Q195 145 251 160V324H-14Z" fill="url(#art-tide-sea)"/>
+      <path d="M-6 203Q39 177 67 195T146 182Q192 160 248 181V211Q206 201 164 219T81 229Q34 217-6 238Z" fill="#427e83" opacity=".67"/>
+      <g stroke="#9fc5c0" fill="none">
+        <path d="M-16 189 C36 163 64 198 116 183 S211 161 254 176" stroke-width="1.4" opacity="0.68"/>
+        <path d="M-16 195 C36 169 64 204 116 189 S211 167 254 182" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 201 C36 175 64 210 116 195 S211 173 254 188" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 207 C36 181 64 216 116 201 S211 179 254 194" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 213 C36 187 64 222 116 207 S211 185 254 200" stroke-width="1.4" opacity="0.68"/>
+        <path d="M-16 219 C36 193 64 228 116 213 S211 191 254 206" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 225 C36 199 64 234 116 219 S211 197 254 212" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 231 C36 205 64 240 116 225 S211 203 254 218" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 237 C36 211 64 246 116 231 S211 209 254 224" stroke-width="1.4" opacity="0.68"/>
+        <path d="M-16 243 C36 217 64 252 116 237 S211 215 254 230" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 249 C36 223 64 258 116 243 S211 221 254 236" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 255 C36 229 64 264 116 249 S211 227 254 242" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 261 C36 235 64 270 116 255 S211 233 254 248" stroke-width="1.4" opacity="0.68"/>
+        <path d="M-16 267 C36 241 64 276 116 261 S211 239 254 254" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 273 C36 247 64 282 116 267 S211 245 254 260" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 279 C36 253 64 288 116 273 S211 251 254 266" stroke-width="0.72" opacity="0.68"/>
+        <path d="M-16 285 C36 259 64 294 116 279 S211 257 254 272" stroke-width="1.4" opacity="0.45"/>
+        <path d="M-16 291 C36 265 64 300 116 285 S211 263 254 278" stroke-width="0.72" opacity="0.45"/>
+        <path d="M-16 297 C36 271 64 306 116 291 S211 269 254 284" stroke-width="0.72" opacity="0.45"/>
+        <path d="M-16 303 C36 277 64 312 116 297 S211 275 254 290" stroke-width="0.72" opacity="0.45"/>
+        <path d="M-16 309 C36 283 64 318 116 303 S211 281 254 296" stroke-width="1.4" opacity="0.45"/>
+        <path d="M-16 315 C36 289 64 324 116 309 S211 287 254 302" stroke-width="0.72" opacity="0.45"/>
+      </g>
+      <path d="M240 223Q220 207 202 212L186 225 169 227 156 243H240Z" fill="#102437"/>
+      <path d="M198 218l4-39h10l3 39Z" fill="#f2d7af" stroke="#1c3a47" stroke-width="1.15"/>
+      <path d="M200 180v-7h14v7m-17-7 10-8 10 8Z" fill="#243c4a"/>
+      <path d="M204 174h7v5h-7z" fill="#fbd18d"/>
+      <path d="M212 175l48-20v18l-48 5z" fill="#f5bc75" opacity=".25"/>
+      <path d="M11 12v286" stroke="#e5cba5" stroke-opacity=".4"/>
+      <rect width="240" height="312" filter="url(#art-paper-grain)" opacity=".1"/>
+      <g fill="#faeccc" font-size="39" font-family="'Noto Sans SC', 'PingFang SC', sans-serif" font-weight="610" letter-spacing="3">
+        <text x="25" y="64">潮汐</text>
+        <text x="25" y="110">来信</text>
+      </g>
+      <path d="M27 131h42" stroke="#e9bb86" stroke-width="2"/>
+    </g>
+    <g id="art-cover-valley" clip-path="url(#art-cover-edge)">
+      <rect width="240" height="312" fill="url(#art-valley-sky)"/>
+      <circle cx="150" cy="174" r="107" fill="url(#art-valley-glow)"/>
+      <g fill="none" stroke="#e0d6a4" opacity=".6">
+        <circle cx="156" cy="155" r="35"/>
+        <circle cx="156" cy="155" r="53"/>
+        <circle cx="156" cy="155" r="70"/>
+        <circle cx="156" cy="155" r="87" stroke-dasharray="2 5"/>
+      </g>
+      <path d="M-8 174l38-17 32 6 33 23 33-8 29-25 49-27 48 28v165H-8z" fill="#55785c"/>
+      <path d="M-1 178l23-4 41 10 39 32 44-17 31-22 66-21v156H-1Z" fill="#3f6255"/>
+      <path d="M-1 213l34-22 40 18 29 22 26 2 41-18 71-23v126H-1z" fill="#2a4f48"/>
+      <path d="M125 226c-18 22-21 34-52 42s-40 13-54 44h72c-2-20 35-27 50-40 11-10 10-21 19-53Z" fill="#95ae80" opacity=".65"/>
+      <path d="M145 213l11-62 13 62m-17-35 12 4m-14 9 16 7m-21 15h23m-20-13 15-28m-21 39 21-24" stroke="#e4dbab" fill="none" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="156" cy="155" r="3" fill="#f4dda1"/>
+      <path d="M3 232l-1.71 4.32h0.9l-1.6199999999999999 4.05h4.95l-1.6199999999999999 -4.05h0.8099999999999999z" fill="#9bb884" opacity="0.52"/>
+      <path d="M13.7 238.24886654678764l-2.2800000000000002 5.76h1.2000000000000002l-2.16 5.4h6.6000000000000005l-2.16 -5.4h1.08z" fill="#274d44" opacity="0.93"/>
+      <path d="M24.4 237.78585180565142l-2.85 7.199999999999999h1.5l-2.6999999999999997 6.75h8.25l-2.6999999999999997 -6.75h1.3499999999999999z" fill="#274d44" opacity="0.93"/>
+      <path d="M35.099999999999994 228.7698713798638l-3.42 8.64h1.8l-3.2399999999999998 8.1h9.9l-3.2399999999999998 -8.1h1.6199999999999999z" fill="#9bb884" opacity="0.52"/>
+      <path d="M45.8 215.56670849746627l-3.99 10.08h2.1l-3.78 9.450000000000001h11.55l-3.78 -9.450000000000001h1.89z" fill="#274d44" opacity="0.93"/>
+      <path d="M56.5 219.5807751133258l-1.9 4.8h1l-1.7999999999999998 4.5h5.5l-1.7999999999999998 -4.5h0.8999999999999999z" fill="#274d44" opacity="0.93"/>
+      <path d="M67.19999999999999 217.881747097723l-2.47 6.24h1.3l-2.34 5.8500000000000005h7.15l-2.34 -5.8500000000000005h1.17z" fill="#9bb884" opacity="0.52"/>
+      <path d="M77.89999999999999 223.5255120587214l-3.04 7.68h1.6l-2.88 7.2h8.8l-2.88 -7.2h1.44z" fill="#274d44" opacity="0.93"/>
+      <path d="M88.6 230.23930954449168l-3.61 9.12h1.9000000000000001l-3.42 8.55h10.450000000000001l-3.42 -8.55h1.71z" fill="#274d44" opacity="0.93"/>
+      <path d="M99.3 230.9738589486369l-4.18 10.559999999999999h2.2l-3.96 9.9h12.100000000000001l-3.96 -9.9h1.98z" fill="#9bb884" opacity="0.52"/>
+      <path d="M110 237.01900631470113l-2.09 5.279999999999999h1.1l-1.98 4.95h6.050000000000001l-1.98 -4.95h0.99z" fill="#274d44" opacity="0.93"/>
+      <path d="M120.69999999999999 223.9704768604609l-2.66 6.72h1.4000000000000001l-2.52 6.3h7.700000000000001l-2.52 -6.3h1.26z" fill="#274d44" opacity="0.93"/>
+      <path d="M131.39999999999998 223.12046541583203l-3.23 8.16h1.7000000000000002l-3.06 7.65h9.350000000000001l-3.06 -7.65h1.53z" fill="#9bb884" opacity="0.52"/>
+      <path d="M142.1 220.1657073222378l-3.8 9.6h2l-3.5999999999999996 9h11l-3.5999999999999996 -9h1.7999999999999998z" fill="#274d44" opacity="0.93"/>
+      <path d="M152.79999999999998 239.07337063173102l-1.71 4.32h0.9l-1.6199999999999999 4.05h4.95l-1.6199999999999999 -4.05h0.8099999999999999z" fill="#274d44" opacity="0.93"/>
+      <path d="M163.5 246.10488217648668l-2.2800000000000002 5.76h1.2000000000000002l-2.16 5.4h6.6000000000000005l-2.16 -5.4h1.08z" fill="#9bb884" opacity="0.52"/>
+      <path d="M174.2 247.98039698455818l-2.85 7.199999999999999h1.5l-2.6999999999999997 6.75h8.25l-2.6999999999999997 -6.75h1.3499999999999999z" fill="#274d44" opacity="0.93"/>
+      <path d="M184.89999999999998 241.16176511684222l-3.42 8.64h1.8l-3.2399999999999998 8.1h9.9l-3.2399999999999998 -8.1h1.6199999999999999z" fill="#274d44" opacity="0.93"/>
+      <path d="M195.6 228.42015898119402l-3.99 10.08h2.1l-3.78 9.450000000000001h11.55l-3.78 -9.450000000000001h1.89z" fill="#9bb884" opacity="0.52"/>
+      <path d="M206.29999999999998 230.8250398575896l-1.9 4.8h1l-1.7999999999999998 4.5h5.5l-1.7999999999999998 -4.5h0.8999999999999999z" fill="#274d44" opacity="0.93"/>
+      <path d="M217 226.6138660249825l-2.47 6.24h1.3l-2.34 5.8500000000000005h7.15l-2.34 -5.8500000000000005h1.17z" fill="#274d44" opacity="0.93"/>
+      <path d="M227.7 230.66558356204897l-3.04 7.68h1.6l-2.88 7.2h8.8l-2.88 -7.2h1.44z" fill="#9bb884" opacity="0.52"/>
+      <path d="M238.39999999999998 237.86277718927022l-3.61 9.12h1.9000000000000001l-3.42 8.55h10.450000000000001l-3.42 -8.55h1.71z" fill="#274d44" opacity="0.93"/>
+      <path d="M249.1 240.80536682660073l-4.18 10.559999999999999h2.2l-3.96 9.9h12.100000000000001l-3.96 -9.9h1.98z" fill="#274d44" opacity="0.93"/>
+      <path d="M-2 276q34-23 91 5t152-25v62H-2z" fill="#183a37" opacity=".72"/>
+      <rect width="240" height="312" filter="url(#art-paper-grain)" opacity=".095"/>
+      <path d="M17 16H223M17 16v48M17 296h206m0-48v48" stroke="#efe4ba" stroke-opacity=".42" fill="none"/>
+      <g fill="#fff1c8" font-family="'Noto Sans SC', 'PingFang SC', sans-serif" font-size="35" font-weight="620" letter-spacing="3">
+        <text x="26" y="62">山谷</text>
+        <text x="26" y="105">电台</text>
+      </g>
+    </g>
+    <g id="art-cover-city" clip-path="url(#art-cover-edge)">
+      <rect width="240" height="312" fill="url(#art-city-sky)"/>
+      <circle cx="33" cy="30" r="1.35" fill="#f7c2c4" opacity="0.2"/>
+      <circle cx="86" cy="61" r="0.65" fill="#f7c2c4" opacity="0.30000000000000004"/>
+      <circle cx="139" cy="92" r="0.65" fill="#f7c2c4" opacity="0.4"/>
+      <circle cx="192" cy="123" r="0.65" fill="#f7c2c4" opacity="0.5"/>
+      <circle cx="13" cy="35" r="0.65" fill="#f7c2c4" opacity="0.6000000000000001"/>
+      <circle cx="66" cy="66" r="0.65" fill="#f7c2c4" opacity="0.7"/>
+      <circle cx="119" cy="97" r="1.35" fill="#f7c2c4" opacity="0.2"/>
+      <circle cx="172" cy="128" r="0.65" fill="#f7c2c4" opacity="0.30000000000000004"/>
+      <circle cx="225" cy="40" r="0.65" fill="#f7c2c4" opacity="0.4"/>
+      <circle cx="46" cy="71" r="0.65" fill="#f7c2c4" opacity="0.5"/>
+      <circle cx="99" cy="102" r="0.65" fill="#f7c2c4" opacity="0.6000000000000001"/>
+      <circle cx="152" cy="14" r="0.65" fill="#f7c2c4" opacity="0.7"/>
+      <circle cx="205" cy="45" r="1.35" fill="#f7c2c4" opacity="0.2"/>
+      <circle cx="26" cy="76" r="0.65" fill="#f7c2c4" opacity="0.30000000000000004"/>
+      <circle cx="79" cy="107" r="0.65" fill="#f7c2c4" opacity="0.4"/>
+      <circle cx="132" cy="19" r="0.65" fill="#f7c2c4" opacity="0.5"/>
+      <circle cx="185" cy="50" r="0.65" fill="#f7c2c4" opacity="0.6000000000000001"/>
+      <circle cx="6" cy="81" r="0.65" fill="#f7c2c4" opacity="0.7"/>
+      <circle cx="59" cy="112" r="1.35" fill="#f7c2c4" opacity="0.2"/>
+      <circle cx="112" cy="24" r="0.65" fill="#f7c2c4" opacity="0.30000000000000004"/>
+      <circle cx="165" cy="55" r="0.65" fill="#f7c2c4" opacity="0.4"/>
+      <circle cx="218" cy="86" r="0.65" fill="#f7c2c4" opacity="0.5"/>
+      <circle cx="39" cy="117" r="0.65" fill="#f7c2c4" opacity="0.6000000000000001"/>
+      <circle cx="92" cy="29" r="0.65" fill="#f7c2c4" opacity="0.7"/>
+      <circle cx="178" cy="112" r="89" fill="url(#art-city-glow)"/>
+      <circle cx="177" cy="110" r="35" fill="#e5a999"/>
+      <path d="M144 123q27-9 65-1M144 132q28-6 58-1" stroke="#b8758b" stroke-opacity=".55" stroke-width="1.1" fill="none"/>
+      <path d="M-3 221H243V319H-3Z" fill="url(#art-city-water)"/>
+      <path d="M0 190 19.439999999999998 181 27 189v40h-27z" fill="#1b2446" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="13" y="192" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="6" y="200" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <path d="M24 175 41.28 166 48 174v68h-24z" fill="#263455" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="30" y="177" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="37" y="177" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="37" y="185" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="30" y="193" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="30" y="201" width="2.5" height="3.2" fill="#e47d87" opacity="0.56"/>
+      <rect x="37" y="201" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="30" y="209" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="37" y="209" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <path d="M53 197 65.96 188 71 196v41h-18z" fill="#1b2446" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="59" y="199" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="59" y="207" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <path d="M79 184 102.75999999999999 175 112 183v62h-33z" fill="#263455" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="85" y="186" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="99" y="186" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="85" y="194" width="2.5" height="3.2" fill="#e47d87" opacity="0.56"/>
+      <rect x="92" y="194" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="85" y="202" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="92" y="202" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="99" y="202" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="92" y="210" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="99" y="210" width="2.5" height="3.2" fill="#e47d87" opacity="0.42"/>
+      <path d="M112 164 132.16 155 140 163v93h-28z" fill="#1b2446" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="125" y="166" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="132" y="166" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="118" y="174" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="132" y="174" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="118" y="182" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="125" y="182" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="118" y="190" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="125" y="190" width="2.5" height="3.2" fill="#e47d87" opacity="0.56"/>
+      <rect x="132" y="190" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="125" y="198" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="132" y="198" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="118" y="206" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="132" y="206" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="118" y="214" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="125" y="214" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <path d="M143 197 161.72 188 169 196v54h-26z" fill="#263455" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="149" y="199" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="156" y="199" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="156" y="207" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="149" y="215" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <path d="M166 183 177.52 174 182 182v63h-16z" fill="#1b2446" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="172" y="185" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="172" y="193" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="172" y="209" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <path d="M185 172 205.88 163 214 171v84h-29z" fill="#263455" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="191" y="174" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="205" y="174" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="191" y="182" width="2.5" height="3.2" fill="#e47d87" opacity="0.7"/>
+      <rect x="198" y="182" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="191" y="190" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="198" y="190" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="205" y="190" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="198" y="198" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="205" y="198" width="2.5" height="3.2" fill="#e47d87" opacity="0.56"/>
+      <rect x="191" y="206" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="205" y="206" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="191" y="214" width="2.5" height="3.2" fill="#e47d87" opacity="0.42"/>
+      <rect x="198" y="214" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <path d="M211 190 233.32 181 242 189v59h-31z" fill="#1b2446" stroke="#796688" stroke-opacity=".42" stroke-width=".8"/>
+      <rect x="224" y="192" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="231" y="192" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="217" y="200" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="231" y="200" width="2.5" height="3.2" fill="#ecc48d" opacity="0.42"/>
+      <rect x="217" y="208" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="224" y="208" width="2.5" height="3.2" fill="#ecc48d" opacity="0.56"/>
+      <rect x="217" y="216" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <rect x="224" y="216" width="2.5" height="3.2" fill="#e47d87" opacity="0.7"/>
+      <rect x="231" y="216" width="2.5" height="3.2" fill="#ecc48d" opacity="0.7"/>
+      <path d="M112 154l13-10 15 11m-15-10v-16m75 34v-14m-15 14 15-8 14 7" fill="none" stroke="#a4899c" stroke-width="1.1"/>
+      <path d="M0 251 240 248v12L0 266z" fill="#1a2342"/>
+      <path d="M0 255 240 251" stroke="#ebbf9e" stroke-opacity=".66" stroke-width="1.6"/>
+      <path d="M13 275h46m-33 5h64m1-12h60m-91 22h108m-55 7h65m-13-24h43m-16 12h37m-45 20h58" stroke="#ce849e" stroke-width="1" stroke-opacity=".56" fill="none"/>
+      <path d="M-9 148q53 36 122 24t135-52" fill="none" stroke="#e7aac0" stroke-width=".9" stroke-opacity=".7"/>
+      <path d="M4 157q49 28 113 13t122-55" fill="none" stroke="#edd4ca" stroke-width="1.15" stroke-dasharray="9 10" opacity=".47"/>
+      <rect width="240" height="312" filter="url(#art-paper-grain)" opacity=".095"/>
+      <g fill="#fce4d3" font-family="'Noto Sans SC', 'PingFang SC', sans-serif" font-size="36" font-weight="620" letter-spacing="3">
+        <text x="26" y="67">城市</text>
+        <text x="26" y="110">夜航</text>
+      </g>
+      <path d="M27 132h43" stroke="#e4a3ad" stroke-width="2"/>
+    </g>
+    <g id="art-cover-herb" clip-path="url(#art-cover-edge)">
+      <rect width="240" height="312" fill="url(#art-herb-paper)"/>
+      <path d="M13 12H226V299H13Z M19 19H220V292H19Z" stroke="#6a7650" stroke-opacity=".43" fill="none"/>
+      <path d="M25 270C35 243 49 226 67 221 84 217 94 235 106 247s25 24 41 13m-30 39c33-42 66-51 98-86m-69 49c13-18 36-43 45-86 4-24-3-44-2-60" fill="none" stroke="#465d40" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="151" cy="226" rx="64" ry="61" fill="none" stroke="#6c8060" stroke-dasharray="1.5 5" opacity=".46"/>
+      <use href="#leaf-silhouette" transform="translate(140 255) rotate(-134) scale(0.83)"/>
+      <use href="#leaf-silhouette" transform="translate(151 241) rotate(55) scale(0.99)"/>
+      <use href="#leaf-silhouette" transform="translate(160 229) rotate(-105) scale(1.1)"/>
+      <use href="#leaf-silhouette" transform="translate(172 218) rotate(58) scale(0.84)"/>
+      <use href="#leaf-silhouette" transform="translate(178 203) rotate(-110) scale(0.92)"/>
+      <use href="#leaf-silhouette" transform="translate(184 194) rotate(54) scale(0.73)"/>
+      <use href="#leaf-silhouette" transform="translate(187 178) rotate(-104) scale(0.83)"/>
+      <use href="#leaf-silhouette" transform="translate(192 166) rotate(53) scale(0.65)"/>
+      <use href="#leaf-silhouette" transform="translate(191 153) rotate(-64) scale(0.74)"/>
+      <use href="#leaf-silhouette" transform="translate(191 139) rotate(28) scale(0.64)"/>
+      <use href="#leaf-silhouette" transform="translate(190 124) rotate(-29) scale(0.67)"/>
+      <use href="#leaf-silhouette" transform="translate(123 235) rotate(-166) scale(0.74)"/>
+      <use href="#leaf-silhouette" transform="translate(108 218) rotate(-156) scale(0.76)"/>
+      <use href="#leaf-silhouette" transform="translate(98 207) rotate(-67) scale(0.58)"/>
+      <use href="#leaf-silhouette" transform="translate(71 220) rotate(-139) scale(0.71)"/>
+      <use href="#leaf-silhouette" transform="translate(58 204) rotate(-65) scale(0.55)"/>
+      <use href="#leaf-silhouette" transform="translate(154 280) rotate(95) scale(0.82)"/>
+      <use href="#leaf-silhouette" transform="translate(180 255) rotate(80) scale(0.68)"/>
+      <use href="#leaf-silhouette" transform="translate(199 241) rotate(54) scale(0.67)"/>
+      <use href="#leaf-silhouette" transform="translate(209 226) rotate(42) scale(0.62)"/>
+      <path d="M166 199c-12-16-24-20-34-26m22 14-3-11m32 76c-3 21-11 44-30 59M54 222c-12-25-9-38 4-48" fill="none" stroke="#66734f" stroke-width=".95"/>
+      <g fill="#947257" opacity=".84">
+        <circle cx="133" cy="172" r="3"/>
+        <circle cx="150" cy="178" r="3.4"/>
+        <circle cx="61" cy="174" r="3"/>
+        <circle cx="60" cy="181" r="2.4"/>
+      </g>
+      <rect width="240" height="312" filter="url(#art-paper-grain)" opacity=".105"/>
+      <g fill="#344630" font-family="'Noto Sans SC', 'PingFang SC', sans-serif" font-weight="670">
+        <text x="29" y="64" font-size="38" letter-spacing="4">植物</text>
+        <text x="30" y="101" font-size="26" letter-spacing="1.5">观察手记</text>
+      </g>
+      <path d="M30 119h65" stroke="#6c7751" stroke-width="1.4"/>
+    </g>
+  </defs>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-background)"/>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-air)" pointer-events="none"/>
+  <rect x="0" y="0" width="1752" height="842" fill="url(#as-warm)" pointer-events="none"/>
+  <g id="top-navigation">
+    <rect x="0" y="0" width="1752" height="68" fill="#e5f4f4" fill-opacity=".22"/>
+    <path d="M0 67.5H1752" fill="none" stroke="#c0d1cf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+    <a href="Library.light.svg" aria-label="Audiobook Studio · 书库" xlink:href="Library.light.svg">
+      <rect x="38" y="15" width="38" height="38" fill="#256d57" rx="12"/>
+      <g transform="translate(44.5 21.5) scale(1.0416666666666667)" aria-hidden="true">
+        <path d="M3 5.1c3.4-.4 6.4.8 9 3 2.6-2.2 5.6-3.4 9-3v13.6c-3.4-.3-6.4.9-9 2.8-2.6-1.9-5.6-3.1-9-2.8zM12 8.4v12.4m-6-11v5.2m3-3.8v4.3m6-5v5.2m3-6.3v4.8" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="89" y="41" fill="#1a3135" font-size="21" font-weight="650" letter-spacing="-.38">Audiobook Studio</text>
+    </a>
+    <g id="primary-navigation" role="navigation" aria-label="主导航">
+      <rect x="713" y="13" width="326" height="41" fill="#f7fffd" rx="20.5" fill-opacity=".68" stroke="#c0d1cf" stroke-opacity=".61"/>
+      <a href="Library.light.svg" aria-label="书库" aria-current="page" xlink:href="Library.light.svg">
+        <rect x="717" y="17" width="106" height="33" fill="#dfefe7" rx="16.5"/>
+        <g transform="translate(745 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M4 4h3v16H4zM10 6h3v14h-3zM16 4l2.8-.8 4 15.3-2.9.8z" fill="none" stroke="#216450" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="767" y="38.5" fill="#216450" font-size="14" font-weight="680">书库</text>
+      </a>
+      <a href="Studio.light.svg" aria-label="制作台" xlink:href="Studio.light.svg">
+        <rect x="823" y="17" width="106" height="33" fill="transparent" rx="16.5"/>
+        <g transform="translate(844 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" fill="none" stroke="#465e63" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="866" y="38.5" fill="#465e63" font-size="14" font-weight="530">制作台</text>
+      </a>
+      <a href="Engines.light.svg" aria-label="设置" xlink:href="Engines.light.svg">
+        <rect x="929" y="17" width="106" height="33" fill="transparent" rx="16.5"/>
+        <g transform="translate(957 25.5) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4" fill="none" stroke="#465e63" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="979" y="38.5" fill="#465e63" font-size="14" font-weight="530">设置</text>
+      </a>
+    </g>
+    <a href="Library.light.svg" id="language-control" aria-label="界面语言" aria-expanded="true" xlink:href="Library.light.svg">
+      <rect x="1530" y="15" width="140" height="38" fill="#dfefe7" rx="19" stroke="#c0d1cf" fill-opacity="1"/>
+      <g transform="translate(1540 26) scale(0.6666666666666666)" aria-hidden="true">
+        <path d="M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18m0 0c-5.4 3.7-5.4 14.3 0 18m0-18c5.4 3.7 5.4 14.3 0 18M3 12h18" fill="none" stroke="#216450" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1563" y="39.5" fill="#1a3135" font-size="14" font-weight="500">简体中文</text>
+      <g transform="translate(1649 27) scale(0.5833333333333334)" aria-hidden="true">
+        <path d="m6 15 6-6 6 6" fill="none" stroke="#465e63" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+    <a href="Language%20Menu.dark.svg" id="theme-control" aria-label="切换深色主题" xlink:href="Language%20Menu.dark.svg">
+      <rect x="1678" y="15" width="38" height="38" fill="#f7fffd" rx="19" stroke="#c0d1cf" fill-opacity="0.72"/>
+      <g transform="translate(1687 24) scale(0.8333333333333334)" aria-hidden="true">
+        <path d="M12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12m0-4v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" fill="none" stroke="#216450" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </a>
+  </g>
+  <g id="gallery">
+    <g id="library-heading">
+      <text x="62" y="134" fill="#1a3135" font-size="44" font-weight="650" letter-spacing="1">书库</text>
+      <a href="Import%20Book.light.svg" aria-label="导入书稿" xlink:href="Import%20Book.light.svg">
+        <rect x="1546" y="95" width="144" height="42" fill="#256d57" rx="21" fill-opacity="1"/>
+        <g transform="translate(1576 107.5) scale(0.7083333333333334)" aria-hidden="true">
+          <path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="1600" y="121.4" fill="#ffffff" font-size="15" font-weight="620" text-anchor="start">导入书稿</text>
+      </a>
+    </g>
+    <g id="book-shelf" role="group" aria-label="全部书稿">
+      <text x="62" y="199" fill="#1a3135" font-size="23" font-weight="650" letter-spacing=".3">全部书稿</text>
+      <text x="174" y="198" fill="#465e63" font-size="14" font-weight="500">4 本</text>
+      <g role="searchbox" aria-label="搜索书名">
+        <rect x="918" y="171" width="188" height="39" fill="#f7fffd" rx="20" fill-opacity="0.71" stroke="#c0d1cf"/>
+        <g transform="translate(930 182) scale(0.6666666666666666)" aria-hidden="true">
+          <path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 1 0 0-13m5 11 4.5 4.5" fill="none" stroke="#526d72" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="953" y="196" fill="#465e63" font-size="14" font-weight="500">搜索书名</text>
+      </g>
+      <a href="Studio.light.svg" aria-label="潮汐来信 · 打开制作台" xlink:href="Studio.light.svg">
+        <g transform="translate(62 226) scale(1.01875)" aria-hidden="true">
+          <rect x="1" y="2" width="238" height="309" fill="#dcebe7" rx="11" filter="url(#art-cover-shadow)"/>
+          <use href="#art-cover-tide" xlink:href="#art-cover-tide"/>
+          <rect x="0.6" y="0.6" width="238.8" height="310.8" fill="none" rx="10.4" stroke="#fff9e9" stroke-opacity=".25" stroke-width="1.15"/>
+        </g>
+        <text x="62" y="573.85" fill="#1a3135" font-size="21" font-weight="650">潮汐来信</text>
+        <text x="62" y="597.85" fill="#465e63" font-size="14" font-weight="500">6 章</text>
+        <text x="306.5" y="597.85" fill="#465e63" font-size="14" font-weight="500" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', monospace">29 / 48</text>
+        <rect x="62" y="607.85" width="244.5" height="5" fill="#d3e2dc" rx="2.5"/>
+        <rect x="62" y="607.85" width="147.72" height="5" fill="#256d57" rx="2.5"/>
+      </a>
+      <g role="group" aria-label="山谷电台">
+        <g transform="translate(328.5 226) scale(1.01875)" aria-hidden="true">
+          <rect x="1" y="2" width="238" height="309" fill="#dcebe7" rx="11" filter="url(#art-cover-shadow)"/>
+          <use href="#art-cover-valley" xlink:href="#art-cover-valley"/>
+          <rect x="0.6" y="0.6" width="238.8" height="310.8" fill="none" rx="10.4" stroke="#fff9e9" stroke-opacity=".25" stroke-width="1.15"/>
+        </g>
+        <text x="328.5" y="573.85" fill="#1a3135" font-size="21" font-weight="650">山谷电台</text>
+        <text x="328.5" y="597.85" fill="#465e63" font-size="14" font-weight="500">8 章</text>
+        <text x="573" y="597.85" fill="#24664e" font-size="14" font-weight="500" text-anchor="end" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif">已完成</text>
+        <rect x="328.5" y="607.85" width="244.5" height="5" fill="#d3e2dc" rx="2.5"/>
+        <rect x="328.5" y="607.85" width="244.5" height="5" fill="#256d57" rx="2.5"/>
+      </g>
+      <g role="group" aria-label="城市夜航">
+        <g transform="translate(595 226) scale(1.01875)" aria-hidden="true">
+          <rect x="1" y="2" width="238" height="309" fill="#dcebe7" rx="11" filter="url(#art-cover-shadow)"/>
+          <use href="#art-cover-city" xlink:href="#art-cover-city"/>
+          <rect x="0.6" y="0.6" width="238.8" height="310.8" fill="none" rx="10.4" stroke="#fff9e9" stroke-opacity=".25" stroke-width="1.15"/>
+        </g>
+        <text x="595" y="573.85" fill="#1a3135" font-size="21" font-weight="650">城市夜航</text>
+        <text x="595" y="597.85" fill="#465e63" font-size="14" font-weight="500">5 章</text>
+        <text x="839.5" y="597.85" fill="#465e63" font-size="14" font-weight="500" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', monospace">12 / 36</text>
+        <rect x="595" y="607.85" width="244.5" height="5" fill="#d3e2dc" rx="2.5"/>
+        <rect x="595" y="607.85" width="81.5" height="5" fill="#256d57" rx="2.5"/>
+      </g>
+      <g role="group" aria-label="植物观察手记">
+        <g transform="translate(861.5 226) scale(1.01875)" aria-hidden="true">
+          <rect x="1" y="2" width="238" height="309" fill="#dcebe7" rx="11" filter="url(#art-cover-shadow)"/>
+          <use href="#art-cover-herb" xlink:href="#art-cover-herb"/>
+          <rect x="0.6" y="0.6" width="238.8" height="310.8" fill="none" rx="10.4" stroke="#fff9e9" stroke-opacity=".25" stroke-width="1.15"/>
+        </g>
+        <text x="861.5" y="573.85" fill="#1a3135" font-size="21" font-weight="650">植物观察手记</text>
+        <text x="861.5" y="597.85" fill="#465e63" font-size="14" font-weight="500">4 章</text>
+        <text x="1106" y="597.85" fill="#465e63" font-size="14" font-weight="500" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', monospace">0 / 28</text>
+        <rect x="861.5" y="607.85" width="244.5" height="5" fill="#d3e2dc" rx="2.5"/>
+      </g>
+    </g>
+    <g id="continue-book" aria-label="继续制作">
+      <rect x="1150" y="226" width="540" height="250" fill="url(#as-resume)" rx="17" stroke="#c0d1cf"/>
+      <text x="1172" y="264" fill="#1a3135" font-size="21" font-weight="650">继续制作</text>
+      <g transform="translate(1172 283) scale(0.42083333333333334)" aria-hidden="true">
+        <use href="#art-cover-tide" xlink:href="#art-cover-tide"/>
+        <rect x="0.6" y="0.6" width="238.8" height="310.8" fill="none" rx="10.4" stroke="#fff9e9" stroke-opacity=".25" stroke-width="1.15"/>
+      </g>
+      <text x="1292" y="311" fill="#1a3135" font-size="29" font-weight="640">潮汐来信</text>
+      <text x="1292" y="341" fill="#345054" font-size="16" font-weight="500">第三章 · 海图上的空白</text>
+      <text x="1292" y="376" fill="#465e63" font-size="15" font-weight="500">29 / 48 个片段</text>
+      <rect x="1292" y="388" width="376" height="5" fill="#d3e2dc" rx="2.5"/>
+      <rect x="1292" y="388" width="227.17" height="5" fill="#256d57" rx="2.5"/>
+      <a href="Studio.light.svg" aria-label="打开制作台" xlink:href="Studio.light.svg">
+        <rect x="1292" y="425" width="151" height="37" fill="#256d57" rx="18.5" fill-opacity="1"/>
+        <g transform="translate(1318 435) scale(0.7083333333333334)" aria-hidden="true">
+          <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="1342" y="448.9" fill="#ffffff" font-size="15" font-weight="620" text-anchor="start">打开制作台</text>
+      </a>
+    </g>
+    <g id="last-preview" aria-label="最近试听">
+      <rect x="1150" y="499" width="540" height="192" fill="url(#as-surface)" rx="17" stroke="#c0d1cf"/>
+      <text x="1172" y="535" fill="#216450" font-size="19" font-weight="620">最近试听</text>
+      <text x="1172" y="570" fill="#1a3135" font-size="25" font-weight="620">海图上的空白</text>
+      <text x="1172" y="599" fill="#465e63" font-size="14" font-weight="500">潮汐来信 · 片段 03 · Coral</text>
+      <g role="button" aria-label="播放最近试听">
+        <circle cx="1193" cy="643" r="21" fill="#256d57"/>
+        <g transform="translate(1183 633) scale(0.8333333333333334)" aria-hidden="true">
+          <path d="M9 5.9v12.2L19 12Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <path d="M1231.0 642.00v2.00 M1236.1 641.15v3.70 M1241.3 640.72v4.57 M1246.4 641.13v3.75 M1251.6 639.28v7.44 M1256.7 636.94v12.12 M1261.8 635.19v15.61 M1267.0 635.13v15.74 M1272.1 637.23v11.54 M1277.3 640.08v5.85 M1282.4 635.77v14.46 M1287.6 632.70v20.60 M1292.7 632.01v21.97 M1297.8 633.85v18.29 M1303.0 637.27v11.46 M1308.1 639.58v6.85 M1313.3 637.51v10.98 M1318.4 637.51v10.97 M1323.5 639.06v7.89 M1328.7 639.11v7.79 M1333.8 638.71v8.58 M1339.0 639.16v7.68 M1344.1 635.52v14.95 M1349.2 631.67v22.65 M1354.4 629.59v26.82 M1359.5 630.73v24.54 M1364.7 635.27v15.46 M1369.8 637.35v11.29 M1375.0 630.93v24.14" fill="none" stroke="#216450" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1380.1 627.08v31.85 M1385.2 627.10v31.81 M1390.4 630.72v24.57 M1395.5 636.23v13.53 M1400.7 637.64v10.72 M1405.8 634.86v16.28 M1410.9 635.00v16.00 M1416.1 637.17v11.66 M1421.2 639.35v7.31 M1426.4 638.71v8.58 M1431.5 638.19v9.62 M1436.6 634.37v17.26 M1441.8 630.52v24.97 M1446.9 628.83v28.35 M1452.1 630.74v24.53 M1457.2 636.16v13.68 M1462.4 635.37v15.26 M1467.5 628.87v28.26 M1472.6 625.50v35.00 M1477.8 626.38v33.24 M1482.9 630.93v24.14 M1488.1 637.15v11.70 M1493.2 636.35v13.29 M1498.3 633.62v18.76 M1503.5 633.97v18.05 M1508.6 636.36v13.27 M1513.8 638.88v8.24 M1518.9 639.35v7.30 M1524.0 638.33v9.33 M1529.2 635.26v15.48 M1534.3 632.29v21.43 M1539.5 631.31v23.38 M1544.6 633.43v19.15 M1549.8 638.33v9.34 M1554.9 635.17v15.67 M1560.0 630.21v25.58 M1565.2 628.15v29.70 M1570.3 629.65v26.70 M1575.5 633.93v18.14 M1580.6 639.20v7.60 M1585.7 636.68v12.64 M1590.9 634.83v16.34 M1596.0 635.41v15.17 M1601.2 637.47v11.07 M1606.3 639.52v6.96 M1611.4 640.38v5.23 M1616.6 639.74v6.51 M1621.7 638.17v9.67 M1626.9 636.81v12.38 M1632.0 636.71v12.58 M1637.2 638.23v9.55 M1642.3 640.86v4.28 M1647.4 638.56v8.88 M1652.6 637.25v11.51 M1657.7 637.59v10.82 M1662.9 639.31v7.38 M1668.0 642.00v2.00" fill="none" stroke="#a5c9be" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="1668" y="672" fill="#526d72" font-size="13" font-weight="500" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', monospace">00:08 / 00:24</text>
+    </g>
+  </g>
+  <g id="language-menu" role="listbox" aria-label="界面语言">
+    <rect x="1509" y="61" width="161" height="234" fill="#f8fcf9" rx="14" stroke="#c0d1cf" filter="url(#as-overlay-shadow)"/>
+    <g role="option" aria-selected="false" xml:lang="en">
+      <text x="1524" y="90.5" fill="#1a3135" font-size="14" font-weight="500">English</text>
+    </g>
+    <g role="option" aria-selected="true" xml:lang="zh-CN">
+      <rect x="1515" y="104" width="149" height="37" fill="#dfefe7" rx="9"/>
+      <g transform="translate(1640 114.5) scale(0.6666666666666666)" aria-hidden="true">
+        <path d="m5 12 4 4 10-10" fill="none" stroke="#216450" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="1524" y="127.5" fill="#216450" font-size="14" font-weight="650">简体中文</text>
+    </g>
+    <g role="option" aria-selected="false" xml:lang="fr">
+      <text x="1524" y="164.5" fill="#1a3135" font-size="14" font-weight="500">Français</text>
+    </g>
+    <g role="option" aria-selected="false" xml:lang="de">
+      <text x="1524" y="201.5" fill="#1a3135" font-size="14" font-weight="500">Deutsch</text>
+    </g>
+    <g role="option" aria-selected="false" xml:lang="it">
+      <text x="1524" y="238.5" fill="#1a3135" font-size="14" font-weight="500">Italiano</text>
+    </g>
+    <g role="option" aria-selected="false" xml:lang="ja">
+      <text x="1524" y="275.5" fill="#1a3135" font-size="14" font-weight="500">日本語</text>
+    </g>
+  </g>
+</svg>

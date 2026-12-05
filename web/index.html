@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e2f2f5">
+  <title>Audiobook Studio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topline">
+      <a class="brand" href="#library">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M3 5.1c3.4-.4 6.4.8 9 3 2.6-2.2 5.6-3.4 9-3v13.6c-3.4-.3-6.4.9-9 2.8-2.6-1.9-5.6-3.1-9-2.8zM12 8.4v12.4m-6-11v5.2m3-3.8v4.3m6-5v5.2m3-6.3v4.8"/></svg></span>
+        Audiobook Studio
+      </a>
+      <nav class="primary-navigation" aria-label="Main navigation" data-i18n-aria-label="主导航">
+        <a href="#library" data-nav="library">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M4 4h3v16H4zM10 6h3v14h-3zM16 4l2.8-.8 4 15.3-2.9.8z"/></svg>
+          <span class="truncate" data-i18n="书库">Library</span>
+        </a>
+        <a href="#studio" data-nav="studio">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4"/></svg>
+          <span class="truncate" data-i18n="制作台">Studio</span>
+        </a>
+        <a href="#settings" data-nav="settings">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4"/></svg>
+          <span class="truncate" data-i18n="设置">Settings</span>
+        </a>
+      </nav>
+      <div class="header-controls">
+        <div class="language-control">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17"/>
+          </svg>
+          <label><span class="sr-only" data-i18n="界面语言">Interface language</span>
+            <select id="ui-language" data-menu-width="140">
+              <option value="en" lang="en" selected>English</option>
+              <option value="zh-CN" lang="zh-CN">简体中文</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="de" lang="de">Deutsch</option>
+              <option value="it" lang="it">Italiano</option>
+              <option value="ja" lang="ja">日本語</option>
+            </select>
+          </label>
+        </div>
+        <button class="theme icon-button" id="theme" type="button" aria-label="Switch theme">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12m0-4v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="page" class="workspace" tabindex="-1">
+    <p role="status" data-i18n="正在加载书库…">Loading library…</p>
+  </main>
+
+  <dialog id="import-dialog" aria-labelledby="import-heading" aria-describedby="import-description">
+    <form id="import-form">
+      <div class="section-heading">
+        <div>
+          <h2 id="import-heading" data-i18n="导入书稿">Import manuscript</h2>
+          <p id="import-description" data-i18n="上传 UTF-8 TXT 或粘贴正文。">Choose a UTF-8 TXT file or paste the manuscript.</p>
+        </div>
+        <button type="button" class="icon-button" data-close aria-label="Close" data-i18n-aria-label="关闭弹窗">×</button>
+      </div>
+      <label data-i18n="书名">Book title<input name="title" required maxlength="180" placeholder="Enter a title" data-i18n-placeholder="输入书名" autofocus></label>
+      <div class="file-picker">
+        <button type="button" id="choose-book-file" aria-describedby="book-file-name">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+          </svg>
+          <span data-i18n="选择 TXT 文件">Choose TXT file</span>
+        </button>
+        <span id="book-file-name" role="status" class="muted truncate" data-i18n="未选择文件">No file selected</span>
+        <input id="book-file" type="file" accept=".txt,text/plain" hidden>
+      </div>
+      <label data-i18n="书稿正文">Manuscript text<textarea name="text" rows="10" required placeholder="Chapter 1: The Tide at Night" data-i18n-placeholder="第一章　潮声入夜"></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" data-close data-i18n="取消">Cancel</button>
+        <button class="primary" type="submit" data-i18n="导入书稿">Import manuscript</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="structure-dialog" aria-labelledby="structure-heading"></dialog>
+  <dialog id="text-required-dialog" aria-labelledby="text-required-heading">
+    <form method="dialog">
+      <h2 id="text-required-heading" data-i18n="请先配置文本 API">Set up a text API first</h2>
+      <p class="muted" data-i18n="保存通过连接测试的文本 API 后，即可启用高级模式。">Save a text API that passes the connection test to enable advanced mode.</p>
+      <div class="dialog-actions">
+        <button value="cancel" data-i18n="取消">Cancel</button>
+        <button type="button" class="primary" id="configure-text-api" data-i18n="去配置文本 API">Go to text API settings</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="overflow-tooltip" class="overflow-tooltip" popover="manual" aria-hidden="true"></div>
+</body>
+</html>
