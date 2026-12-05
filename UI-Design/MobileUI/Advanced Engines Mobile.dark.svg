@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="1400" viewBox="0 0 390 1400" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="1466" viewBox="0 0 390 1466" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
   <title id="screen-title">Audiobook Studio · 高级语音引擎</title>
   <desc id="screen-description">高级语音引擎的静态界面设计稿，显示高级模式已开启的状态。</desc>
   <defs>
@@ -40,9 +40,9 @@
       a:focus-visible &gt; rect:first-of-type { stroke: #9be0be; stroke-width: 1.7; }
     </style>
   </defs>
-  <rect x="0" y="0" width="390" height="1400" fill="url(#as-background)"/>
-  <rect x="0" y="0" width="390" height="1400" fill="url(#as-air)" pointer-events="none"/>
-  <rect x="0" y="0" width="390" height="1400" fill="url(#as-warm)" pointer-events="none"/>
+  <rect x="0" y="0" width="390" height="1466" fill="url(#as-background)"/>
+  <rect x="0" y="0" width="390" height="1466" fill="url(#as-air)" pointer-events="none"/>
+  <rect x="0" y="0" width="390" height="1466" fill="url(#as-warm)" pointer-events="none"/>
   <g id="top-navigation">
     <rect x="0" y="0" width="390" height="104" fill="#182e35" fill-opacity=".38"/>
     <path d="M0 103.5H390" fill="none" stroke="#45605f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.63"/>
@@ -173,60 +173,75 @@
         <text x="79" y="589.04" font-size="14" fill="#9be0be" font-weight="550">重新生成草稿</text>
       </g>
       <g id="provider-draft">
-        <rect x="16" y="639" width="358" height="611" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
+        <rect x="16" y="639" width="358" height="677" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
         <rect x="32" y="656" width="28" height="28" rx="8" fill="#30564b"/>
         <g transform="translate(38.16 662.16) scale(0.65)">
           <path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z M19 2v4 M17 4h4" stroke="#9be0be" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
         <text x="69" y="677" font-size="16" fill="#ecf5f2" font-weight="590">Provider 草稿</text>
-        <rect x="249" y="659" width="98" height="24" rx="6" fill="#294b41"/>
-        <g transform="translate(256 665) scale(0.5)">
-          <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#addfc7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="draft-actions">
+          <a href="Advanced%20Engines%20Mobile.Delete.dark.svg" xlink:href="Advanced%20Engines%20Mobile.Delete.dark.svg" id="delete-draft" aria-label="删除草稿">
+            <rect x="195" y="650" width="87" height="39" rx="8" fill="#20363a" stroke="#ffb7bf"/>
+            <text x="238.5" y="675" font-size="14" fill="#ffb7bf" font-weight="600" text-anchor="middle">删除草稿</text>
+          </a>
+          <text x="324" y="675" font-size="14" fill="#9be0be" font-weight="550" text-anchor="middle">新草稿</text>
         </g>
-        <text x="273" y="675.5" font-size="11" fill="#addfc7" font-weight="550">结构校验通过</text>
-        <text x="32" y="724" font-size="23" fill="#ecf5f2" font-weight="620">MiniMax 旁白</text>
-        <text x="32" y="750" font-size="13" fill="#b0c4c3" font-weight="400">同步 HTTP  ·  JSON  ·  十六进制音频</text>
-        <rect x="32" y="772" width="326" height="36" rx="6" fill="#253d41"/>
-        <text x="80" y="796" font-size="14" fill="#9be0be" font-weight="600" text-anchor="middle">配置表单</text>
-        <rect x="46" y="805" width="69" height="2.5" rx="1" fill="#9be0be"/>
-        <text x="207" y="796" font-size="14" fill="#b0c4c3" font-weight="500" text-anchor="middle">工作流 JSON</text>
-        <text x="32" y="852" font-size="14" fill="#b0c4c3" font-weight="520">Token</text>
-        <rect x="32" y="864" width="326" height="38" rx="7" fill="#253d41" stroke="#45605f"/>
-        <text x="45" y="888.04" font-size="14" fill="#d4e4e0" font-weight="450">••••  ••••  ••••  ••••</text>
-        <g transform="translate(329 875) scale(0.67)">
-          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z M12 9.5a2.5 2.5 0 1 0 .01 0" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="saved-drafts">
+          <text x="32" y="706" font-size="14" font-weight="550" fill="#d4e4e0">已保存草稿</text>
+          <rect x="32" y="715" width="326" height="38" rx="7" fill="#253d41" stroke="#45605f"/>
+          <text x="45" y="740" font-size="14" fill="#ecf5f2">MiniMax 旁白</text>
+          <path d="M337 731l5 5 5-5" fill="none" stroke="#b0c4c3" stroke-width="1.5" stroke-linecap="round"/>
         </g>
-        <text x="32" y="928" font-size="14" fill="#ecf5f2" font-weight="570">制作台可调参数</text>
-        <g id="narration-parameters" data-provider="minimax-narrator">
-          <g data-request-path="voice_setting.pitch" data-type="integer" data-min="-12" data-max="12" data-default="0">
-            <text x="32" y="958" font-size="14" fill="#b0c4c3" font-weight="520">音调</text>
-            <text x="358" y="958" font-size="16" fill="#9be0be" font-weight="550" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">0</text>
-            <rect x="38" y="975" width="314" height="4" rx="2" fill="#3a5557"/>
-            <rect x="38" y="975" width="157" height="4" rx="2" fill="#93d9b6"/>
-            <circle cx="195" cy="977" r="7" fill="#20363a" stroke="#9be0be" stroke-width="2"/>
-            <text x="32" y="1002" font-size="12" fill="#9ab4b4" font-weight="450" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">-12</text>
-            <text x="358" y="1002" font-size="12" fill="#9ab4b4" font-weight="450" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">+12</text>
+        <g transform="translate(0 66)" id="draft-details">
+          <rect x="260" y="709" width="98" height="24" rx="6" fill="#294b41"/>
+          <g transform="translate(267 715) scale(0.5)">
+            <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#addfc7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
+          <text x="284" y="725.5" font-size="11" fill="#addfc7" font-weight="550">结构校验通过</text>
+          <text x="32" y="724" font-size="23" fill="#ecf5f2" font-weight="620">MiniMax 旁白</text>
+          <text x="32" y="750" font-size="13" fill="#b0c4c3" font-weight="400">同步 HTTP  ·  JSON  ·  十六进制音频</text>
+          <rect x="32" y="772" width="326" height="36" rx="6" fill="#253d41"/>
+          <text x="80" y="796" font-size="14" fill="#9be0be" font-weight="600" text-anchor="middle">配置表单</text>
+          <rect x="46" y="805" width="69" height="2.5" rx="1" fill="#9be0be"/>
+          <text x="207" y="796" font-size="14" fill="#b0c4c3" font-weight="500" text-anchor="middle">工作流 JSON</text>
+          <text x="32" y="852" font-size="14" fill="#b0c4c3" font-weight="520">Token</text>
+          <rect x="32" y="864" width="326" height="38" rx="7" fill="#253d41" stroke="#45605f"/>
+          <text x="45" y="888.04" font-size="14" fill="#d4e4e0" font-weight="450">••••  ••••  ••••  ••••</text>
+          <g transform="translate(329 875) scale(0.67)">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z M12 9.5a2.5 2.5 0 1 0 .01 0" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text x="32" y="928" font-size="14" fill="#ecf5f2" font-weight="570">制作台可调参数</text>
+          <g id="narration-parameters" data-provider="minimax-narrator">
+            <g data-request-path="voice_setting.pitch" data-type="integer" data-min="-12" data-max="12" data-default="0">
+              <text x="32" y="958" font-size="14" fill="#b0c4c3" font-weight="520">音调</text>
+              <text x="358" y="958" font-size="16" fill="#9be0be" font-weight="550" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">0</text>
+              <rect x="38" y="975" width="314" height="4" rx="2" fill="#3a5557"/>
+              <rect x="38" y="975" width="157" height="4" rx="2" fill="#93d9b6"/>
+              <circle cx="195" cy="977" r="7" fill="#20363a" stroke="#9be0be" stroke-width="2"/>
+              <text x="32" y="1002" font-size="12" fill="#9ab4b4" font-weight="450" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">-12</text>
+              <text x="358" y="1002" font-size="12" fill="#9ab4b4" font-weight="450" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">+12</text>
+            </g>
+          </g>
+          <text x="32" y="1021" font-size="14" fill="#b0c4c3" font-weight="520">试听文本</text>
+          <rect x="32" y="1033" width="326" height="61" rx="7" fill="#253d41" stroke="#45605f"/>
+          <text x="44" y="1069" font-size="15" fill="#d4e4e0" font-weight="400">灯塔亮起的时候，海面已经平静下来。</text>
+          <g transform="translate(32 1121) scale(0.67)">
+            <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#addfc7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text x="55" y="1134" font-size="14" fill="#addfc7" font-weight="550">短句试听通过</text>
+          <text x="357" y="1134" font-size="13" fill="#b0c4c3" font-weight="450" text-anchor="end">MP3  ·  00:06</text>
+          <path d="M32 1159L358 1159" stroke="#384e50" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="32" y="1181" width="119" height="40" rx="8" fill="#20363a" stroke="#45605f"/>
+          <g transform="translate(52 1193) scale(0.67)">
+            <path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2 M3.5 12.5h3v7h-2c-1 0-1.5-.7-1.5-1.8v-3.5c0-1 .1-1.5.5-1.7z M20.5 12.5h-3v7h2c1 0 1.5-.7 1.5-1.8v-3.5c0-1-.1-1.5-.5-1.7z" stroke="#d4e4e0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text x="75" y="1206.04" font-size="14" fill="#d4e4e0" font-weight="550">再次试听</text>
+          <rect x="185" y="1181" width="173" height="40" rx="20" fill="#93d9b6"/>
+          <g transform="translate(225 1193) scale(0.67)">
+            <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#122f28" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text x="248" y="1206.04" font-size="14" fill="#122f28" font-weight="550">保存并启用</text>
         </g>
-        <text x="32" y="1021" font-size="14" fill="#b0c4c3" font-weight="520">试听文本</text>
-        <rect x="32" y="1033" width="326" height="61" rx="7" fill="#253d41" stroke="#45605f"/>
-        <text x="44" y="1069" font-size="15" fill="#d4e4e0" font-weight="400">灯塔亮起的时候，海面已经平静下来。</text>
-        <g transform="translate(32 1121) scale(0.67)">
-          <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#addfc7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <text x="55" y="1134" font-size="14" fill="#addfc7" font-weight="550">短句试听通过</text>
-        <text x="357" y="1134" font-size="13" fill="#b0c4c3" font-weight="450" text-anchor="end">MP3  ·  00:06</text>
-        <path d="M32 1159L358 1159" stroke="#384e50" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="32" y="1181" width="119" height="40" rx="8" fill="#20363a" stroke="#45605f"/>
-        <g transform="translate(52 1193) scale(0.67)">
-          <path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2 M3.5 12.5h3v7h-2c-1 0-1.5-.7-1.5-1.8v-3.5c0-1 .1-1.5.5-1.7z M20.5 12.5h-3v7h2c1 0 1.5-.7 1.5-1.8v-3.5c0-1-.1-1.5-.5-1.7z" stroke="#d4e4e0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <text x="75" y="1206.04" font-size="14" fill="#d4e4e0" font-weight="550">再次试听</text>
-        <rect x="185" y="1181" width="173" height="40" rx="20" fill="#93d9b6"/>
-        <g transform="translate(225 1193) scale(0.67)">
-          <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#122f28" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <text x="248" y="1206.04" font-size="14" fill="#122f28" font-weight="550">保存并启用</text>
       </g>
       <g id="advanced-mode-control" transform="translate(-14 63)">
         <text x="326" y="98" text-anchor="end" font-size="13" fill="#b0c4c3" font-weight="520">高级模式</text>

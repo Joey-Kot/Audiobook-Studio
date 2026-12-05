@@ -380,6 +380,7 @@ progress::-moz-progress-bar { background: var(--primary); }
 .generator-connection { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
 .generator-connection > a { background: var(--accent-bg); border-color: transparent; color: var(--accent); }
 .draft-name { font-size: 1.32rem; }
+.draft-actions { margin-inline-start: auto; flex-wrap: nowrap; }
 .draft-tabs { display: flex; flex-wrap: wrap; background: var(--raised); border-radius: 7px; padding: 0 .3rem; }
 .draft-tabs button {
   position: relative; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-weight: 550;

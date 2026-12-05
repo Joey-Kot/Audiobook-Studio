@@ -28,6 +28,7 @@ use std::{
     convert::Infallible,
     net::{IpAddr, SocketAddr},
 };
+use tempfile::TempPath;
 use tokio::net::TcpListener;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
@@ -193,12 +194,14 @@ fn router(studio: App) -> Router {
         .route("/api/engines", get(engines).post(save_openai))
         .route("/api/engines/{id}", delete(delete_engine))
         .route("/api/engines/{id}/preview", post(preview_engine))
+        .route("/api/engines/{id}/draft", post(draft_for_engine))
         .route("/api/engines/{id}/provider", get(provider_definition))
         .route(
             "/api/provider/capabilities",
             get(|| async { Json(provider::capabilities()) }),
         )
         .route("/api/drafts", get(drafts).post(save_draft))
+        .route("/api/drafts/{id}", delete(delete_draft))
         .route("/api/drafts/{id}/preview", post(preview_draft))
         .route("/api/drafts/{id}/enable", post(enable_draft))
         .route(
@@ -747,7 +750,12 @@ impl Default for Preview {
     }
 }
 
-async fn preview(studio: &App, engine: &Engine, tokens: &Tokens, input: Preview) -> Result<Audio> {
+async fn preview(
+    studio: &App,
+    engine: &Engine,
+    tokens: &Tokens,
+    input: Preview,
+) -> Result<(Audio, TempPath)> {
     let id = Uuid::new_v4();
     let key = id.to_string();
     let result = studio
@@ -763,15 +771,13 @@ async fn preview(studio: &App, engine: &Engine, tokens: &Tokens, input: Preview)
             },
         )
         .await?;
-    let saved = audio::save(
+    audio::save_preview(
         &studio.root,
         &format!("previews/{}/{id}", engine.id),
         id,
         result,
     )
-    .await?;
-    studio.save_artifact(&saved)?;
-    Ok(saved)
+    .await
 }
 
 async fn preview_engine(
@@ -785,7 +791,10 @@ async fn preview_engine(
         "请先开启高级模式"
     );
     let tokens = studio.tokens(&engine.credentials, &engine.provider.required_credentials())?;
-    Ok(Json(preview(&studio, &engine, &tokens, input).await?))
+    let (audio, mut file) = preview(&studio, &engine, &tokens, input).await?;
+    studio.save_artifact(&audio)?;
+    file.disable_cleanup(true);
+    Ok(Json(audio))
 }
 
 async fn provider_definition(
@@ -813,6 +822,26 @@ async fn drafts(State(studio): State<App>) -> Api<Json<Vec<Draft>>> {
     Ok(Json(studio.drafts()?))
 }
 
+async fn draft_for_engine(State(studio): State<App>, Path(id): Path<Uuid>) -> Api<Json<Draft>> {
+    let _update = studio.configuration_update.lock().unwrap();
+    advanced(&studio)?;
+    let engine = studio.engine(id)?.context("语音引擎不存在")?;
+    ensure!(engine.openai.is_none(), "请在语音引擎页编辑内置兼容引擎");
+    if let Some(draft) = studio.draft(id)? {
+        return Ok(Json(draft));
+    }
+    let draft = Draft {
+        id,
+        revision: Uuid::new_v4(),
+        provider: engine.provider,
+        materials: Materials::default(),
+        tested: None,
+        preview: None,
+    };
+    studio.save_draft(&draft, None, None)?;
+    Ok(Json(draft))
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DraftInput {
@@ -828,6 +857,10 @@ async fn save_draft(State(studio): State<App>, Json(input): Json<DraftInput>) ->
     let definition = provider::parse(raw)?;
     let existing = input.id.map(|id| studio.draft(id)).transpose()?.flatten();
     ensure!(input.id.is_none() || existing.is_some(), "草稿不存在");
+    ensure!(
+        input.id.is_none() || input.revision.is_some(),
+        "草稿已修改，请重新加载"
+    );
     let materials = match input.materials {
         Some(materials)
             if !materials.documentation.trim().is_empty()
@@ -851,6 +884,17 @@ async fn save_draft(State(studio): State<App>, Json(input): Json<DraftInput>) ->
     };
     studio.save_draft(&draft, input.revision, None)?;
     Ok(Json(draft))
+}
+
+async fn delete_draft(
+    State(studio): State<App>,
+    Path(id): Path<Uuid>,
+    Json(revision): Json<Uuid>,
+) -> Api<StatusCode> {
+    let _update = studio.configuration_update.lock().unwrap();
+    advanced(&studio)?;
+    studio.delete_draft(id, revision)?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[derive(Deserialize)]
@@ -890,11 +934,12 @@ async fn preview_draft(
         credentials: binding.refs.clone(),
         openai: None,
     };
-    let audio = preview(&studio, &engine, &binding.tokens, input.preview).await?;
+    let (audio, mut file) = preview(&studio, &engine, &binding.tokens, input.preview).await?;
     draft.revision = Uuid::new_v4();
     draft.tested = Some(engine);
     draft.preview = Some(audio);
     studio.save_draft(&draft, Some(input.revision), Some(&binding))?;
+    file.disable_cleanup(true);
     Ok(Json(draft))
 }
 

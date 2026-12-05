@@ -157,6 +157,10 @@
       <g id="provider-draft">
         <rect x="885" y="148" width="835" height="520" rx="17" fill="url(#as-surface)" stroke="#c0d1cf"/>
         <text x="909" y="188" font-size="19" font-weight="620" fill="#1a3135" text-anchor="start">Provider 草稿</text>
+        <g id="delete-draft" role="button" aria-label="删除草稿" aria-disabled="true" opacity=".58">
+          <rect x="1501" y="162" width="108" height="39" rx="8" fill="#ffffff" stroke="#9f3549"/>
+          <text x="1555" y="188" font-size="14" fill="#9f3549" font-weight="600" text-anchor="middle">删除草稿</text>
+        </g>
         <text x="1696" y="188" font-size="14" font-weight="550" fill="#216450" text-anchor="end">新草稿</text>
         <text x="909" y="229" font-size="14" font-weight="550" fill="#345054" text-anchor="start">已保存草稿</text>
         <rect x="909" y="239" width="787" height="40" rx="8" fill="#e8efeb" stroke="#c0d1cf"/>

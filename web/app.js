@@ -1666,7 +1666,12 @@ async function showEngines(active) {
       await settings({ default_engine: picked.id });
       if (active()) await route();
     });
-    click("#edit-provider", () => { state.gen.select = picked.id; go("settings/advanced"); });
+    click("#edit-provider", async () => {
+      const draft = await api(`/api/engines/${picked.id}/draft`, "POST");
+      if (!active()) return;
+      setDraft(draft, true);
+      go("settings/advanced");
+    });
     const dialog = $("#delete-engine-dialog");
     bindDeleteDialog(deleteButton, dialog, async () => {
       state.settings = await api(`/api/engines/${picked.id}`, "DELETE");
@@ -1792,11 +1797,16 @@ async function showGenerator(active) {
   ]);
   if (!active()) return;
   const gen = state.gen;
-  if (enabled && gen.select) {
-    setDraft(drafts.find(draft => draft.id === gen.select) ?? null, true);
-    gen.select = null;
+  const currentDraft = enabled && gen.draft ? drafts.find(draft => draft.id === gen.draft.id) : null;
+  if (enabled && gen.draft && !currentDraft) {
+    setDraft(null, false);
+  } else if (currentDraft && currentDraft.revision !== gen.draft.revision && gen.json === pretty(gen.draft.provider)) {
+    const tab = gen.tab;
+    setDraft(currentDraft, false);
+    gen.tab = tab;
   }
   const draft = gen.draft;
+  const stale = Boolean(currentDraft && currentDraft.revision !== draft.revision);
   const requests = draft ? workflowRequests(draft.provider) : [];
   const subdomains = new Set(requests.map(request => request.subdomain?.["$option"]).filter(Boolean));
   const testedOptions = draft?.tested?.provider.options;
@@ -1823,8 +1833,15 @@ async function showGenerator(active) {
         <div class="actions generator-actions"><button id="generate-provider" class="soft" ${profile ? "" : "disabled"}>${icon("sparkle")}${message(draft ? "重新生成草稿" : "生成草稿")}</button>
           <p id="generation-result" class="muted" aria-live="polite"></p></div>
       </div></section>
-      <section class="panel stack" id="advanced-drafts" ${disabled}><div class="section-heading">${panelHeading("sparkle", "Provider 草稿")}<button class="ghost" id="new-draft" data-i18n>新草稿</button></div>
+      <section class="panel stack" id="advanced-drafts" ${disabled}><div class="section-heading">
+        ${panelHeading("sparkle", "Provider 草稿")}
+        <div class="actions draft-actions">
+          <button type="button" class="danger" id="delete-draft" ${enabled && draft && !stale ? "" : "disabled"} data-i18n>删除草稿</button>
+          <button type="button" class="ghost" id="new-draft" data-i18n>新草稿</button>
+        </div></div>
         <label data-i18n>已保存草稿<select id="draft-list" data-empty-text="暂无草稿"><option value="" hidden data-i18n>选择草稿</option>${drafts.map(item => `<option value="${item.id}" ${item.id === draft?.id ? "selected" : ""}>${safe(item.provider.name)}</option>`).join("")}</select></label>
+        ${stale ? `<div class="section-heading"><p role="status" data-i18n>草稿已修改，请重新加载</p>
+          <button type="button" id="reload-draft" data-i18n>重新加载草稿</button></div>` : ""}
         ${draft ? `<div class="section-heading"><div><h3 class="draft-name truncate">${safe(draft.provider.name)}</h3>
           <p class="muted">${draftProtocol(draft.provider)}</p></div>
           <small class="ok" id="draft-validation" ${edited ? "hidden" : ""} data-i18n>结构校验通过</small></div>
@@ -1834,7 +1851,7 @@ async function showGenerator(active) {
                 aria-selected="${selected}" tabindex="${selected ? 0 : -1}" data-i18n>${label}</button>`).join("")}
           </div>
           <section class="stack" id="draft-form" role="tabpanel" aria-labelledby="draft-tab-form" ${showForm ? "" : "hidden"}>
-          <p class="muted" id="draft-unsaved" ${edited ? "" : "hidden"} data-i18n>请先校验并保存修改后的工作流 JSON。</p>
+          <p class="muted" id="draft-unsaved" ${edited && !stale ? "" : "hidden"} data-i18n>请先校验并保存修改后的工作流 JSON。</p>
           ${subdomains.size ? '<p class="muted" id="draft-host-unsaved" hidden data-i18n>子域名已修改，请重新试听后启用。</p>' : ""}
           <div id="draft-credentials" class="stack"></div>
           <div class="stack"><h3 data-i18n>制作台可调参数</h3><div id="draft-options" class="stack compact"></div></div>
@@ -1842,16 +1859,25 @@ async function showGenerator(active) {
           <label data-i18n>试听文本<input id="draft-sample" value="${attr(gen.previewInput?.text ?? SAMPLE)}"
             ${gen.previewInput ? "" : `data-i18n-default="${attr(SAMPLE)}"`}></label>
           ${draft.preview ? `<p class="ok" data-i18n>短句试听通过</p>${wavePlayer("draft-audio", draft.preview.id)}` : ""}
-          <div class="actions"><button id="preview-draft" ${edited ? "disabled" : ""} data-i18n>${draft.preview ? "再次试听" : "试听草稿"}</button>
-            <button class="primary" id="enable-draft" ${draft.tested && !edited ? "" : "disabled"} data-i18n>保存并启用</button></div>
+          <div class="actions"><button id="preview-draft" ${edited || stale ? "disabled" : ""} data-i18n>${draft.preview ? "再次试听" : "试听草稿"}</button>
+            <button class="primary" id="enable-draft" ${draft.tested && !edited && !stale ? "" : "disabled"} data-i18n>保存并启用</button></div>
           </section>` : ""}
         <section class="stack" id="draft-json" ${draft ? 'role="tabpanel" aria-labelledby="draft-tab-json"' : ""} ${showForm ? "hidden" : ""}>
           <label data-i18n>工作流 JSON<textarea id="provider-json" class="mono" rows="10" data-i18n-placeholder="生成草稿，或粘贴 Provider JSON">${safe(gen.json)}</textarea></label>
           ${draft ? `<div class="settings-path"><h3 data-i18n>工作流地址</h3>${destinations(draft.provider).map(url => `<code class="url">${safe(url)}</code>`).join("")}</div>` : ""}
-          <div class="actions"><button id="save-draft" data-i18n>校验并保存草稿</button>${draft ? '<button id="download-provider" data-i18n>导出 JSON</button>' : ""}</div>
+          <div class="actions"><button id="save-draft" ${stale ? "disabled" : ""} data-i18n>校验并保存草稿</button>${draft ? '<button id="download-provider" data-i18n>导出 JSON</button>' : ""}</div>
         </section>
       </section>
-    </div>`);
+    </div>
+    ${enabled && draft ? `<dialog class="delete-dialog" id="delete-draft-dialog" aria-labelledby="delete-draft-heading" aria-describedby="delete-draft-description">
+      <form>
+        <h2 id="delete-draft-heading" data-i18n>删除草稿？</h2>
+        <p id="delete-draft-description" ${messageAttrs("将删除草稿「{name}」。此操作无法撤销。", { name: draft.provider.name })}></p>
+        <p class="error" role="alert" hidden></p>
+        <div class="dialog-actions"><button type="button" autofocus data-i18n>取消</button>
+          <button type="submit" class="primary danger" data-i18n>确认删除</button></div>
+      </form>
+    </dialog>` : ""}`);
   const modeSwitch = $("#advanced");
   on(modeSwitch, e => toggleAdvanced(e.currentTarget, active), "change");
   if (!enabled) return;
@@ -1867,6 +1893,18 @@ async function showGenerator(active) {
     ($("#draft-list-trigger") ?? $("#draft-list"))?.focus({ preventScroll: true });
   }, "change");
   click("#new-draft", () => { setDraft(null, false); return route(); });
+  click("#reload-draft", async () => {
+    if (gen.json !== originalJson && !confirm(t("放弃未保存的工作流修改？"))) return;
+    setDraft(currentDraft, false);
+    await route();
+    ($("#draft-list-trigger") ?? $("#draft-list"))?.focus({ preventScroll: true });
+  });
+  const deleteButton = $("#delete-draft");
+  let pendingDraftChanges = 0;
+  function lockDraftDeletion(locked) {
+    pendingDraftChanges += locked ? 1 : -1;
+    deleteButton.disabled = !draft || stale || pendingDraftChanges > 0;
+  }
   const picker = $("#generator-text-api");
   const pickerTrigger = $("#generator-text-api-trigger");
   const generate = $("#generate-provider");
@@ -1894,6 +1932,7 @@ async function showGenerator(active) {
     const status = $("#generation-result");
     setMessage(status, "文本 API 正在生成…");
     lockPicker(true);
+    lockDraftDeletion(true);
     try {
       const result = await api("/api/text/generate", "POST", {
         documentation: gen.documentation, requirements: gen.requirements, language: getLanguage()
@@ -1911,26 +1950,55 @@ async function showGenerator(active) {
     } catch (error) {
       setError(status, error);
       throw error;
-    } finally { lockPicker(false); }
+    } finally {
+      lockPicker(false);
+      lockDraftDeletion(false);
+    }
   });
   click("#save-draft", async () => {
     const source = gen.json;
     const value = readJSON(source, { message: "工作流" });
-    const saved = await api("/api/drafts", "POST", {
-      id: draft?.id ?? null, revision: draft?.revision ?? null, provider: value,
-      materials: { documentation: gen.documentation, requirements: gen.requirements }
-    });
-    if (!active()) return;
-    const newer = gen.json;
-    setDraft(saved, false);
-    if (newer !== source) {
-      gen.json = newer;
-      gen.tab = "json";
+    lockDraftDeletion(true);
+    try {
+      const saved = await api("/api/drafts", "POST", {
+        id: draft?.id ?? null, revision: draft?.revision ?? null, provider: value,
+        materials: { documentation: gen.documentation, requirements: gen.requirements }
+      });
+      if (!active()) return;
+      const newer = gen.json;
+      setDraft(saved, false);
+      if (newer !== source) {
+        gen.json = newer;
+        gen.tab = "json";
+      }
+      await route();
+      toast("Provider 草稿已保存");
+    } finally {
+      lockDraftDeletion(false);
     }
-    await route();
-    toast("Provider 草稿已保存");
   });
   if (draft) {
+    const dialog = $("#delete-draft-dialog");
+    bindDeleteDialog(deleteButton, dialog, async () => {
+      try {
+        await api(`/api/drafts/${draft.id}`, "DELETE", draft.revision);
+      } catch (error) {
+        if (!active() || error.message !== "草稿已修改，请重新加载") throw error;
+        dialog.close();
+        await route();
+        const deleteCurrent = $("#delete-draft:not(:disabled)");
+        ($("#reload-draft") ?? deleteCurrent ?? $("#new-draft"))?.focus({ preventScroll: true });
+        if (deleteCurrent) toast("草稿已更新，请重新确认删除。");
+        return;
+      }
+      if (gen.draft?.revision === draft.revision) setDraft(null, false);
+      dialog.close();
+      if (active()) {
+        await route();
+        $("#new-draft")?.focus({ preventScroll: true });
+      }
+      toast("草稿已删除");
+    });
     const tabs = $$("[data-draft-tab]");
     function showTab(tab) {
       gen.tab = tab.dataset.draftTab;
@@ -1972,9 +2040,9 @@ async function showGenerator(active) {
         }));
       }
       $("#draft-validation").hidden = pending;
-      $("#draft-unsaved").hidden = !pending;
-      $("#preview-draft").disabled = pending || draftActionPending;
-      $("#enable-draft").disabled = pending || changedHost || draftActionPending || !draft.tested;
+      $("#draft-unsaved").hidden = !pending || stale;
+      $("#preview-draft").disabled = pending || stale || draftActionPending;
+      $("#enable-draft").disabled = pending || stale || changedHost || draftActionPending || !draft.tested;
     }
     on($("#provider-json"), refreshDraftForm, "input");
     if (subdomains.size) {
@@ -1990,6 +2058,7 @@ async function showGenerator(active) {
       const tokens = readTokens();
       draftActionPending = true;
       refreshDraftForm();
+      lockDraftDeletion(true);
       try {
         const saved = await api(`/api/drafts/${draft.id}/preview`, "POST", {
           revision: draft.revision, tokens, preview
@@ -2005,6 +2074,7 @@ async function showGenerator(active) {
         await route();
         toast("试听通过，可以启用这个版本");
       } finally {
+        lockDraftDeletion(false);
         draftActionPending = false;
         if (active()) refreshDraftForm();
       }
@@ -2013,12 +2083,14 @@ async function showGenerator(active) {
       if (gen.json !== originalJson) throw new Error("请先保存并重新试听");
       draftActionPending = true;
       refreshDraftForm();
+      lockDraftDeletion(true);
       try {
         const engine = await api(`/api/drafts/${draft.id}/enable`, "POST", draft.revision);
         state.engineId = engine.id;
         toast("Provider 已启用");
         if (active()) go("settings/engines");
       } finally {
+        lockDraftDeletion(false);
         draftActionPending = false;
         if (active()) refreshDraftForm();
       }

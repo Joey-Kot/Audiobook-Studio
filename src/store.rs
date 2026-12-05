@@ -259,26 +259,7 @@ impl Studio {
                     "UPDATE chapters SET voice = NULL WHERE json_extract(voice, '$.engine') = ?1",
                     [&key],
                 )?;
-                let retained: bool = db.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM jobs WHERE engine = ?1)
-                        OR EXISTS (SELECT 1 FROM drafts WHERE id = ?1)",
-                    [&key],
-                    |row| row.get(0),
-                )?;
-                if !retained {
-                    let removed: Vec<Engine> = list(
-                        db,
-                        "DELETE FROM versions WHERE json_extract(doc, '$.id') = ?1 RETURNING doc",
-                        [&key],
-                    )?;
-                    for engine in removed {
-                        credentials::remove_unretained(
-                            db,
-                            &engine.credentials,
-                            &Credentials::new(),
-                        )?;
-                    }
-                }
+                remove_unused_versions(db, &key)?;
             }
             if current.default_engine != Some(id) {
                 return Ok(current);
@@ -432,6 +413,24 @@ impl Studio {
         )
     }
 
+    pub fn delete_draft(&self, id: Uuid, revision: Uuid) -> Result<()> {
+        self.transaction(|db| {
+            let id = id.to_string();
+            let Some(draft): Option<Draft> =
+                find(db, "SELECT doc FROM drafts WHERE id = ?1", [&id])?
+            else {
+                return Ok(());
+            };
+            ensure!(draft.revision == revision, "草稿已修改，请重新加载");
+            db.execute("DELETE FROM drafts WHERE id = ?1", [&id])?;
+            remove_unused_versions(db, &id)?;
+            if let Some(engine) = draft.tested {
+                credentials::remove_draft_tokens(db, &engine.credentials)?;
+            }
+            Ok(())
+        })
+    }
+
     pub fn save_draft(
         &self,
         draft: &Draft,
@@ -456,6 +455,9 @@ impl Studio {
                     "INSERT INTO drafts (id, revision, doc) VALUES (?1, ?2, ?3)",
                     params![id, revision, doc],
                 )?;
+            }
+            if let Some(preview) = &draft.preview {
+                put_audio(db, preview, None)?;
             }
             Ok(())
         })
@@ -530,6 +532,22 @@ fn put_engine(db: &Connection, engine: &Engine) -> Result<()> {
         ON CONFLICT(id) DO UPDATE SET version = excluded.version",
         params![engine.id.to_string(), engine.version.to_string()],
     )?;
+    Ok(())
+}
+
+fn remove_unused_versions(db: &Connection, id: &str) -> Result<()> {
+    let removed: Vec<Engine> = list(
+        db,
+        "DELETE FROM versions WHERE json_extract(doc, '$.id') = ?1
+            AND NOT EXISTS (SELECT 1 FROM engines WHERE id = ?1)
+            AND NOT EXISTS (SELECT 1 FROM jobs WHERE engine = ?1)
+            AND NOT EXISTS (SELECT 1 FROM drafts WHERE id = ?1)
+            RETURNING doc",
+        [id],
+    )?;
+    for engine in removed {
+        credentials::remove_unretained(db, &engine.credentials, &Credentials::new())?;
+    }
     Ok(())
 }
 

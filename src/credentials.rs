@@ -112,6 +112,21 @@ pub fn remove_unretained(
     Ok(())
 }
 
+pub fn remove_draft_tokens(db: &Connection, refs: &Credentials) -> Result<()> {
+    for reference in refs.values() {
+        if let CredentialRef::Database { id } = reference {
+            db.execute(
+                "DELETE FROM tokens WHERE id = ?1 AND NOT EXISTS (
+                    SELECT 1 FROM versions, json_each(versions.doc, '$.credentials') AS credential
+                    WHERE json_extract(credential.value, '$.id') = ?1
+                )",
+                [id.to_string()],
+            )?;
+        }
+    }
+    Ok(())
+}
+
 pub fn value<'a>(tokens: &'a Tokens, alias: &str) -> Result<&'a str> {
     tokens
         .get(alias)

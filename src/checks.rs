@@ -618,6 +618,15 @@ async fn audiobook_and_generator_through_http() -> Result<()> {
                "preview":{"text":"海风又吹起来。","options":{"pitch":4}}}),
     )
     .await?;
+    let preview_id = tested["preview"]["id"].as_str().unwrap();
+    assert_eq!(
+        client
+            .get(format!("{app}/api/audio/{preview_id}"))
+            .send()
+            .await?
+            .status(),
+        StatusCode::OK
+    );
     let enabled = json_request(
         &client,
         &app,
@@ -707,6 +716,70 @@ async fn audiobook_and_generator_through_http() -> Result<()> {
     .await?;
     assert!(complete["plan_error"].is_null());
     assert!(!complete["spans"].as_array().unwrap().is_empty());
+
+    let draft_path = format!("/api/drafts/{id}");
+    let revision = &drafts[0]["revision"];
+    for _ in 0..2 {
+        json_request(&client, &app, "DELETE", &draft_path, revision.clone()).await?;
+    }
+    let remaining = json_request(&client, &app, "GET", "/api/drafts", Value::Null).await?;
+    assert_eq!(remaining.as_array().unwrap().len(), 1);
+    assert_eq!(remaining[0]["id"], draft_id);
+    json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("/api/engines/{id}/preview"),
+        json!({"text":"删除草稿后继续试听。","options":{"pitch":4}}),
+    )
+    .await?;
+    let reopened = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("/api/engines/{id}/draft"),
+        Value::Null,
+    )
+    .await?;
+    assert_eq!(reopened["id"], id);
+    assert_eq!(reopened["provider"], reenabling["provider"]);
+    assert_ne!(&reopened["revision"], revision);
+    let stale = client
+        .delete(format!("{app}{draft_path}"))
+        .json(revision)
+        .send()
+        .await?;
+    assert_eq!(stale.status(), StatusCode::BAD_REQUEST);
+
+    json_request(
+        &client,
+        &app,
+        "DELETE",
+        &format!("/api/engines/{draft_id}"),
+        Value::Null,
+    )
+    .await?;
+    json_request(
+        &client,
+        &app,
+        "DELETE",
+        &format!("/api/drafts/{draft_id}"),
+        tested["revision"].clone(),
+    )
+    .await?;
+    let db = rusqlite::Connection::open(root.path().join("studio.sqlite3"))?;
+    let retained: bool = db.query_row(
+        "SELECT EXISTS (SELECT 1 FROM versions WHERE id = ?1)
+            OR EXISTS (SELECT 1 FROM tokens WHERE id = ?2)",
+        [
+            tested["tested"]["version"].as_str().unwrap(),
+            tested["tested"]["credentials"]["api_key"]["id"]
+                .as_str()
+                .unwrap(),
+        ],
+        |row| row.get(0),
+    )?;
+    assert!(!retained);
     assert!(
         std::fs::read(root.path().join("studio.sqlite3-wal"))?
             .windows(b"never-forward-this-secret".len())
@@ -729,6 +802,77 @@ async fn audiobook_and_generator_through_http() -> Result<()> {
 
     server.abort();
     vendor_task.abort();
+    Ok(())
+}
+
+#[tokio::test]
+async fn deleting_a_draft_discards_its_in_flight_preview() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let studio = Studio::open(root.path().to_owned())?;
+    studio.update_settings(|settings| settings.advanced = true)?;
+    let preview_started = Arc::new(tokio::sync::Notify::new());
+    let finish_preview = Arc::new(tokio::sync::Notify::new());
+    let (url, vendor) = serve(Router::new().route(
+        "/speech",
+        post({
+            let preview_started = preview_started.clone();
+            let finish_preview = finish_preview.clone();
+            move |headers: HeaderMap| {
+                let preview_started = preview_started.clone();
+                let finish_preview = finish_preview.clone();
+                async move {
+                    assert_eq!(
+                        headers[header::AUTHORIZATION],
+                        format!("Bearer {TTS_TOKEN}")
+                    );
+                    preview_started.notify_one();
+                    finish_preview.notified().await;
+                    ([(header::CONTENT_TYPE, "audio/wav")], wave(16_000))
+                }
+            }
+        }),
+    ))
+    .await?;
+    let (app, server) = run_studio(studio.clone()).await?;
+    let client = crate::wire::client()?;
+    let draft = json_request(
+        &client,
+        &app,
+        "POST",
+        "/api/drafts",
+        json!({"provider": {
+            "schema_version":1, "name":"Preview fixture", "transport":"http",
+            "auth":{"kind":"bearer","credential_ref":"api_key"},
+            "request":{"method":"POST","url":format!("{url}/speech"),
+                "body":{"kind":"json","value":{"input":{"$input":"segment_text"}}}},
+            "response":{"audio":{"decode":"raw"}}
+        }}),
+    )
+    .await?;
+    let id = draft["id"].as_str().unwrap();
+    let path = format!("/api/drafts/{id}");
+    let preview = tokio::spawn(
+        client
+            .post(format!("{app}{path}/preview"))
+            .json(&json!({"revision":draft["revision"],"tokens":tts_tokens()}))
+            .send(),
+    );
+    tokio::time::timeout(Duration::from_secs(5), preview_started.notified()).await?;
+    json_request(&client, &app, "DELETE", &path, draft["revision"].clone()).await?;
+    finish_preview.notify_one();
+    let response = tokio::time::timeout(Duration::from_secs(5), preview).await???;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert!(studio.drafts()?.is_empty());
+    let retained: bool = studio.db.lock().unwrap().query_row(
+        "SELECT EXISTS (SELECT 1 FROM audio) OR EXISTS (SELECT 1 FROM tokens)",
+        [],
+        |row| row.get(0),
+    )?;
+    assert!(!retained);
+    let preview_dir = root.path().join("previews").join(id);
+    assert!(!preview_dir.exists() || preview_dir.read_dir()?.next().is_none());
+    server.abort();
+    vendor.abort();
     Ok(())
 }
 

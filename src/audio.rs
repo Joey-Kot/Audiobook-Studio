@@ -6,7 +6,7 @@ use std::{
     io::{Seek, Write},
     path::{Path, PathBuf},
 };
-use tempfile::NamedTempFile;
+use tempfile::{NamedTempFile, TempPath};
 use uuid::Uuid;
 
 pub const EXTENSIONS: &[&str] = &["mp3", "wav", "flac", "ogg", "aac", "m4a", "webm"];
@@ -90,19 +90,39 @@ pub async fn save(root: &Path, base: &str, id: Uuid, bytes: Vec<u8>) -> Result<A
     let root = root.to_owned();
     let base = base.to_owned();
     tokio::task::spawn_blocking(move || {
-        let extension = format(&bytes)?;
-        let duration_ms = native_audio::decode(&bytes, extension, None)?;
-        let path = format!("{base}.{extension}");
-        let sha256 = hash(&bytes);
-        atomic_write(&root.join(&path), &bytes)?;
-        Ok(Audio {
-            id,
-            path,
-            duration_ms,
-            sha256,
-        })
+        let audio = describe(&base, id, &bytes)?;
+        atomic_write(&root.join(&audio.path), &bytes)?;
+        Ok(audio)
     })
     .await?
+}
+
+pub async fn save_preview(
+    root: &Path,
+    base: &str,
+    id: Uuid,
+    bytes: Vec<u8>,
+) -> Result<(Audio, TempPath)> {
+    let root = root.to_owned();
+    let base = base.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let audio = describe(&base, id, &bytes)?;
+        // Keep the file guarded until its index has been committed.
+        let file = TempPath::try_from_path(root.join(&audio.path))?;
+        atomic_write(&file, &bytes)?;
+        Ok((audio, file))
+    })
+    .await?
+}
+
+fn describe(base: &str, id: Uuid, bytes: &[u8]) -> Result<Audio> {
+    let extension = format(bytes)?;
+    Ok(Audio {
+        id,
+        path: format!("{base}.{extension}"),
+        duration_ms: native_audio::decode(bytes, extension, None)?,
+        sha256: hash(bytes),
+    })
 }
 
 pub async fn recover(root: &Path, base: &str, id: Uuid) -> Result<Option<Audio>> {
