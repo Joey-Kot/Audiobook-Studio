@@ -344,7 +344,7 @@ progress::-moz-progress-bar { background: var(--primary); }
 .studio-book { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .15rem .9rem; min-width: 0; }
 .studio-book .cover { width: 37px; flex: none; border-radius: 4px; box-shadow: none; }
 .studio-book > p { white-space: nowrap; }
-.studio-heading button { flex-shrink: 0; }
+.studio-actions { display: flex; align-items: center; gap: .55rem; flex: none; }
 #generate-chapter { grid-area: generate; align-self: center; }
 .studio-grid {
   grid-area: body; display: grid; grid-template-columns: minmax(195px, .7fr) minmax(0, 2.17fr) minmax(245px, 1fr);
@@ -540,8 +540,11 @@ dialog form { display: grid; gap: .85rem; }
 
   .studio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heading" "body" "generate"; gap: 13px; }
   #generate-chapter { justify-self: end; }
-  .studio-heading { align-items: start; }
-  .studio-heading button { max-width: 46%; font-size: .9rem; }
+  .studio-heading { align-items: start; gap: .55rem; }
+  .studio-actions { max-width: 60%; gap: .45rem; }
+  .studio-actions button { font-size: .9rem; padding-inline: .65rem; }
+  #delete-book { width: 40px; flex: none; }
+  #delete-book span { display: none; }
   .studio-book { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .65rem; }
   .studio-book .cover { width: 30px; grid-row: span 2; align-self: start; }
   .studio-book h1 { font-size: clamp(1.28rem, 4.7vw, 1.85rem); }

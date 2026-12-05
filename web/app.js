@@ -21,6 +21,7 @@ const iconPaths = {
   book: "M3 5c3.7-.9 6.6-.4 9 2 2.4-2.4 5.3-2.9 9-2v14c-3.6-1-6.5-.4-9 2-2.5-2.4-5.4-3-9-2zM12 7v14",
   headphones: "M3.5 14v-2a8.5 8.5 0 0 1 17 0v2m-17-1.5h3v7h-2c-1 0-1.5-.7-1.5-1.8zm17 0h-3v7h2c1 0 1.5-.7 1.5-1.8z",
   pencil: "m14 5 5 5M5 19l1.5-5L16 4.5a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L10 17.5z",
+  trash: "M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5",
   download: "M12 4v12m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
   package: "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4m-8 4v9M8 6l8 4",
   play: "M9 5.5v13l10-6.5z",
@@ -305,7 +306,11 @@ async function api(url, method = "GET", payload) {
   const result = json ? await response.json() : await response.text();
   if (!response.ok) {
     const detail = json ? result?.error : result;
-    if (detail) throw new Error(detail);
+    if (detail) {
+      const error = new Error(detail);
+      if (json && result.code) error.code = result.code;
+      throw error;
+    }
     throw new MessageError("请求失败（{status}）", { status: response.status });
   }
   return result;
@@ -825,7 +830,9 @@ async function showStudio(bookId, chapterId, active) {
   setPage(`<article class="studio">
     <header class="studio-heading"><div class="studio-book">${cover(book, summary?.cover)}<h1 class="truncate">${safe(book.title)}</h1>
       <p class="muted" ${messageAttrs("{total} 章", { total: book.chapters.length })}></p></div>
-      <button id="export-audio">${icon("download")}${message("导出音频")}</button></header>
+      <div class="studio-actions">
+        <button type="button" class="danger" id="delete-book" aria-haspopup="dialog" data-i18n-aria-label="删除书籍">${icon("trash")}${message("删除书籍")}</button>
+        <button id="export-audio">${icon("download")}${message("导出音频")}</button></div></header>
       <button class="primary" id="generate-chapter">${icon("wave")}${message("生成本章")}</button>
     <div class="studio-grid">
       <aside class="panel stack chapter-panel"><div class="section-heading">${panelHeading("book", "章节目录")}
@@ -870,7 +877,19 @@ async function showStudio(bookId, chapterId, active) {
         <div class="actions"><button id="save-chapter-voice" data-i18n>设为本章</button><button id="save-book-voice" data-i18n>设为全书默认</button>
           <button class="ghost" id="inherit-voice" data-i18n>继承书籍设置</button></div>
         </section><section id="job" class="panel job" aria-live="polite"></section></aside>
-    </div></article>`);
+    </div>
+    <dialog class="delete-dialog" id="delete-book-dialog" aria-labelledby="delete-book-heading" aria-describedby="delete-book-description">
+      <form>
+        <h2 id="delete-book-heading" data-i18n>删除书籍？</h2>
+        <div id="delete-book-description" class="stack compact">
+          <p ${messageAttrs("将删除「{name}」及其原稿、章节、生成任务和音频。", { name: book.title })}></p>
+          <p class="muted" data-i18n>此操作无法撤销。</p>
+        </div>
+        <p class="error" role="alert" hidden></p>
+        <div class="dialog-actions"><button type="button" autofocus data-i18n>取消</button>
+          <button type="submit" class="primary danger" data-i18n>确认删除</button></div>
+      </form>
+    </dialog></article>`);
   drawWorkOptions(work);
   drawTracks(work);
   drawEditor(work);
@@ -925,6 +944,42 @@ async function showStudio(bookId, chapterId, active) {
   });
   click("#export-audio", () => exportChapter(work, true));
   click("#export-book-audio", () => exportBook(book.id));
+  const dialog = $("#delete-book-dialog");
+  let bookRemoved = false;
+  const forgetBook = () => {
+    bookRemoved = true;
+    work.dirty = false;
+    delete state.lastChapter[book.id];
+    if (state.lastBook === book.id) state.lastBook = null;
+    if (state.recentPreview?.chapter.book === book.id) state.recentPreview = null;
+  };
+  on(dialog, () => {
+    if (bookRemoved && state.work?.book.id === book.id) {
+      state.work = null;
+      $(".primary-navigation [data-nav=library]").focus({ preventScroll: true });
+      go("library");
+    }
+  }, "close");
+  bindDeleteDialog($("#delete-book"), dialog, async () => {
+    work.deleting = true;
+    try {
+      await api(`/api/books/${book.id}`, "DELETE");
+    } catch (error) {
+      if (error.code === "book_cleanup_failed") {
+        forgetBook();
+        $("#delete-book-description", dialog).hidden = true;
+        dialog.removeAttribute("aria-describedby");
+        setMessage($("button[type=button]", dialog), "返回书库");
+      } else if (!bookRemoved) {
+        work.deleting = false;
+        void updateJob(work).catch(toastError);
+      }
+      throw error;
+    }
+    forgetBook();
+    dialog.close();
+    toast("书籍已删除");
+  }, () => bookRemoved ? "重试清理" : "确认删除");
   click("#play-chapter", () => exportChapter(work, false));
   click("#save-chapter-voice", async () => {
     await api(`/api/chapters/${chapter.id}/voice`, "PUT", readVoice(work));
@@ -1200,16 +1255,16 @@ function playSegment(work, index, id) {
 }
 
 async function updateJob(work) {
-  if (!work || state.work !== work) return;
+  if (!work || state.work !== work || work.deleting) return;
   work.jobUpdatePending = true;
   if (work.jobUpdating) return;
   work.jobUpdating = true;
   try {
-    while (work.jobUpdatePending && state.work === work) {
+    while (work.jobUpdatePending && state.work === work && !work.deleting) {
       work.jobUpdatePending = false;
       const previous = work.job;
       const job = await api(`/api/chapters/${work.view.chapter.id}/job`);
-      if (state.work !== work) return;
+      if (state.work !== work || work.deleting) return;
       if (work.job !== previous) {
         work.jobUpdatePending = true;
         continue;
@@ -1229,6 +1284,8 @@ async function updateJob(work) {
       if (item?.audio) playSegment(work, pending.index, item.audio);
       if (item?.audio || !preview.active) work.pendingPreview = null;
     }
+  } catch (error) {
+    if (state.work === work && !work.deleting) throw error;
   } finally {
     work.jobUpdating = false;
   }
@@ -1481,7 +1538,7 @@ function showNetwork() {
   });
 }
 
-function bindDeleteDialog(trigger, dialog, remove) {
+function bindDeleteDialog(trigger, dialog, remove, confirmLabel = () => "确认删除") {
   const cancel = $("button[type=button]", dialog);
   const confirm = $("button[type=submit]", dialog);
   const status = $("[role=alert]", dialog);
@@ -1507,7 +1564,7 @@ function bindDeleteDialog(trigger, dialog, remove) {
     } finally {
       confirm.disabled = false;
       cancel.disabled = false;
-      setMessage(confirm, "确认删除");
+      setMessage(confirm, confirmLabel());
     }
   }, "submit");
 }

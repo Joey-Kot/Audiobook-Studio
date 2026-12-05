@@ -1,6 +1,6 @@
 use crate::{
     audio::{self, Audio},
-    books::{ChapterInput, ChapterTitles, Voice},
+    books::{BookCleanupFailed, ChapterInput, ChapterTitles, Voice},
     credentials::{Binding, Tokens},
     jobs,
     provider::{self, Engine, OpenAi, Options, RequestContext},
@@ -172,7 +172,7 @@ fn router(studio: App) -> Router {
             get(settings).put(save_settings).patch(patch_settings),
         )
         .route("/api/books", get(library).post(import))
-        .route("/api/books/{id}", get(book))
+        .route("/api/books/{id}", get(book).delete(delete_book))
         .route("/api/books/{id}/source", get(source))
         .route("/api/books/{id}/export", post(export_book))
         .route("/api/books/{id}/exports/{archive}", get(download_book))
@@ -395,6 +395,21 @@ async fn book(State(studio): State<App>, Path(id): Path<Uuid>) -> Api<Json<crate
     Ok(Json(studio.book(id)?))
 }
 
+async fn delete_book(State(studio): State<App>, Path(id): Path<Uuid>) -> Api<Response> {
+    match studio.delete_book(id).await {
+        Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(error) if error.is::<BookCleanupFailed>() => {
+            let detail = wire::redact(&format!("{error:#}"));
+            Ok((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({"error": detail, "code": "book_cleanup_failed"})),
+            )
+                .into_response())
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
 async fn source(
     State(studio): State<App>,
     Path(id): Path<Uuid>,
@@ -526,11 +541,18 @@ async fn export(
     Path(id): Path<Uuid>,
     Json(voice): Json<Option<Voice>>,
 ) -> Api<Json<Audio>> {
-    Ok(Json(jobs::export(&studio, id, voice.as_ref()).await?))
+    // Let the writer hold the export lock until it finishes, even if the client disconnects.
+    let audio = tokio::spawn(async move { jobs::export(&studio, id, voice.as_ref()).await })
+        .await
+        .context("Could not complete the chapter export")??;
+    Ok(Json(audio))
 }
 
 async fn export_book(State(studio): State<App>, Path(id): Path<Uuid>) -> Api<Json<jobs::Archive>> {
-    Ok(Json(jobs::export_book(&studio, id).await?))
+    let archive = tokio::spawn(async move { jobs::export_book(&studio, id).await })
+        .await
+        .context("Could not complete the book export")??;
+    Ok(Json(archive))
 }
 
 async fn download_book(

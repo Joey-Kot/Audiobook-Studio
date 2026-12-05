@@ -26,6 +26,7 @@ pub struct Studio {
     pub signal: watch::Sender<u64>,
     pub work: Notify,
     pub export_lock: tokio::sync::Mutex<()>,
+    pub segment_writes: tokio::sync::RwLock<()>,
     pub text_check: Mutex<Option<String>>,
     // Keep connection changes ordered with selection updates in settings.json.
     pub configuration_update: Mutex<()>,
@@ -153,11 +154,13 @@ impl Studio {
             signal: watch::channel(0).0,
             work: Notify::new(),
             export_lock: tokio::sync::Mutex::new(()),
+            segment_writes: tokio::sync::RwLock::new(()),
             text_check: Mutex::new(None),
             configuration_update: Mutex::new(()),
             configuration: Mutex::new(Configuration { settings, executor }),
             _directory_lock: directory_lock,
         });
+        studio.recover_book_deletions()?;
         studio.reconcile_text_selection(studio.settings().text_profile)?;
         Ok(studio)
     }

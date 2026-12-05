@@ -6,9 +6,9 @@ use crate::{
     wire,
 };
 use anyhow::{Context, Result, ensure};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Params, params};
 use serde::Serialize;
-use std::{ops::Range, time::Duration};
+use std::{collections::HashMap, ops::Range, time::Duration};
 use uuid::Uuid;
 
 const UNKNOWN_RESULT: &str = "有片段的厂商结果未知，请先在原任务中继续查询或确认重试";
@@ -515,9 +515,9 @@ const SELECT: &str = "SELECT s.job, s.idx, s.start, s.end, s.attempt, j.book, s.
     s.cache_key, s.checkpoint, j.revision, v.doc, j.options, s.retries
     FROM segments s JOIN jobs j ON s.job = j.id JOIN versions v ON j.version = v.id";
 
-fn tasks(db: &Connection, condition: &str) -> Result<Vec<Task>> {
+fn tasks(db: &Connection, condition: &str, bindings: impl Params) -> Result<Vec<Task>> {
     let mut statement = db.prepare(&format!("{SELECT} {condition}"))?;
-    let rows = statement.query_map([], |row| {
+    let rows = statement.query_map(bindings, |row| {
         Ok((
             row.get::<_, String>(0)?,
             row.get(1)?,
@@ -571,15 +571,15 @@ fn tasks(db: &Connection, condition: &str) -> Result<Vec<Task>> {
     .collect()
 }
 
-fn claim(studio: &Studio) -> Result<Option<Task>> {
+fn claim(studio: &Studio, active_engines: &[Uuid]) -> Result<Option<Task>> {
+    let active_engines = serde_json::to_string(active_engines)?;
     studio.transaction(|db| {
         let task = tasks(db, "WHERE s.state = 'queued' AND s.ready_at <= CAST(unixepoch('subsec') * 1000 AS INTEGER) AND j.stopped = 0
-            AND (SELECT COUNT(*) FROM segments w JOIN jobs a ON a.id = w.job
-                WHERE w.state = 'running' AND a.engine = j.engine) < j.concurrency
+            AND (SELECT COUNT(*) FROM json_each(?1) WHERE value = j.engine) < j.concurrency
             AND NOT EXISTS(SELECT 1 FROM segments w WHERE w.state = 'running' AND w.cache_key = s.cache_key)
             AND NOT EXISTS(SELECT 1 FROM segments w WHERE w.state = 'queued' AND w.cache_key = s.cache_key
                 AND w.job = s.job AND w.idx < s.idx)
-            ORDER BY j.rowid, s.idx LIMIT 1")?.pop();
+            ORDER BY j.rowid, s.idx LIMIT 1", [&active_engines])?.pop();
         if let Some(task) = &task {
             db.execute("UPDATE segments SET state = 'running', error = NULL WHERE job = ?1 AND idx = ?2",
                 params![task.job, task.idx])?;
@@ -633,6 +633,15 @@ async fn run(studio: &Studio, task: &Task, has_checkpoint: &mut bool) -> Result<
             },
         )
         .await?;
+    let _write = studio.segment_writes.read().await;
+    let job_exists: bool = studio.db.lock().unwrap().query_row(
+        "SELECT EXISTS(SELECT 1 FROM jobs WHERE id = ?1)",
+        [&task.job],
+        |row| row.get(0),
+    )?;
+    if !job_exists {
+        return Ok(());
+    }
     let artifact = audio::save(&studio.root, &task.base, task.attempt, bytes).await?;
     done(studio, task, &artifact)
 }
@@ -705,7 +714,7 @@ async fn process(studio: &Studio, task: &Task) -> Result<()> {
 }
 
 pub async fn start(studio: App) -> Result<()> {
-    let interrupted = tasks(&studio.db.lock().unwrap(), "WHERE s.state = 'running'")?;
+    let interrupted = tasks(&studio.db.lock().unwrap(), "WHERE s.state = 'running'", [])?;
     for task in interrupted {
         if let Some(audio) = audio::recover(&studio.root, &task.base, task.attempt).await? {
             done(&studio, &task, &audio)?;
@@ -743,14 +752,18 @@ pub async fn start(studio: App) -> Result<()> {
 
 async fn dispatch(studio: App) {
     let mut active = tokio::task::JoinSet::new();
+    // A worker can outlive the book and job rows that started it.
+    let mut worker_engines = HashMap::new();
     loop {
         let ready = studio.work.notified();
         while active.len() < studio.settings().network.parallelism() {
-            match claim(&studio) {
+            let active_engines = worker_engines.values().copied().collect::<Vec<_>>();
+            match claim(&studio, &active_engines) {
                 Ok(Some(task)) => {
+                    let engine = task.engine.id;
                     studio.notify();
                     let studio = studio.clone();
-                    active.spawn(async move {
+                    let worker = active.spawn(async move {
                         if let Err(error) = process(&studio, &task).await {
                             eprintln!(
                                 "Could not save the result for synthesis job {}: {}",
@@ -759,6 +772,7 @@ async fn dispatch(studio: App) {
                             );
                         }
                     });
+                    worker_engines.insert(worker.id(), engine);
                 }
                 Ok(None) => break,
                 Err(error) => {
@@ -772,10 +786,15 @@ async fn dispatch(studio: App) {
             }
         }
         tokio::select! {
-            result = active.join_next(), if !active.is_empty() => {
-                if let Some(Err(error)) = result {
-                    eprintln!("A synthesis worker exited unexpectedly: {error}");
-                }
+            Some(result) = active.join_next_with_id(), if !active.is_empty() => {
+                let worker = match result {
+                    Ok((id, ())) => id,
+                    Err(error) => {
+                        eprintln!("A synthesis worker exited unexpectedly: {error}");
+                        error.id()
+                    }
+                };
+                worker_engines.remove(&worker);
             }
             _ = ready => {}
             _ = tokio::time::sleep(Duration::from_millis(100)) => {}

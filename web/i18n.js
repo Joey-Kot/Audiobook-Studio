@@ -92,6 +92,12 @@ const messages = {
   "先选择一本书稿": ["Choose a manuscript to begin", "Choisissez un manuscrit pour commencer", "Wählen Sie ein Manuskript aus", "Scegli un manoscritto per iniziare", "原稿を選んでください"],
   "打开书库": ["Open library", "Ouvrir la bibliothèque", "Bibliothek öffnen", "Apri la biblioteca", "ライブラリを開く"],
   "{total} 章": ["Chapters: {total}", "Chapitres : {total}", "Kapitel: {total}", "Capitoli: {total}", "全 {total} 章"],
+  "删除书籍": ["Delete book", "Supprimer le livre", "Buch löschen", "Elimina libro", "本を削除"],
+  "删除书籍？": ["Delete book?", "Supprimer le livre ?", "Buch löschen?", "Eliminare il libro?", "本を削除しますか？"],
+  "将删除「{name}」及其原稿、章节、生成任务和音频。": ["“{name}” and its manuscript, chapters, generation jobs, and audio will be deleted.", "« {name} » sera supprimé avec son manuscrit, ses chapitres, ses tâches de génération et ses fichiers audio.", "„{name}“ wird mit Manuskript, Kapiteln, Generierungsaufträgen und Audiodateien gelöscht.", "«{name}» verrà eliminato insieme a manoscritto, capitoli, attività di generazione e audio.", "「{name}」とその原稿、章、生成タスク、音声が削除されます。"],
+  "此操作无法撤销。": ["This cannot be undone.", "Cette action est irréversible.", "Dies kann nicht rückgängig gemacht werden.", "L’operazione è irreversibile.", "この操作は取り消せません。"],
+  "书籍已删除": ["Book deleted", "Livre supprimé", "Buch gelöscht", "Libro eliminato", "本を削除しました"],
+  "重试清理": ["Retry cleanup", "Réessayer le nettoyage", "Bereinigung erneut versuchen", "Riprova la pulizia", "ファイルの削除を再試行"],
   "导出音频": ["Export audio", "Exporter l’audio", "Audio exportieren", "Esporta audio", "音声を書き出す"],
   "生成本章": ["Generate chapter", "Générer le chapitre", "Kapitel erzeugen", "Genera capitolo", "この章の音声を生成"],
   "章节": ["Chapters", "Chapitres", "Kapitel", "Capitoli", "章"],
@@ -436,6 +442,9 @@ const diagnostics = {
   "正文包含无效的 NUL 字符": ["The manuscript contains an invalid NUL character", "Le manuscrit contient un caractère NUL non valide", "Das Manuskript enthält ein ungültiges NUL-Zeichen", "Il manoscritto contiene un carattere NUL non valido", "本文に無効な NUL 文字が含まれています"],
   "单本书最多 2000 章": ["A book can contain up to 2,000 chapters", "Un livre peut contenir jusqu’à 2 000 chapitres", "Ein Buch kann bis zu 2.000 Kapitel enthalten", "Un libro può contenere fino a 2.000 capitoli", "1 冊に含められる章は 2,000 章までです"],
   "书籍不存在": ["Book not found", "Livre introuvable", "Buch nicht gefunden", "Libro non trovato", "本が見つかりません"],
+  "无法移动待删除的书籍目录": ["Could not move the book directory for deletion", "Impossible de déplacer le dossier du livre pour le supprimer", "Der Buchordner konnte zum Löschen nicht verschoben werden", "Impossibile spostare la cartella del libro per eliminarla", "削除する本のフォルダーを移動できませんでした"],
+  "无法恢复书籍目录": ["Could not restore the book directory", "Impossible de restaurer le dossier du livre", "Der Buchordner konnte nicht wiederhergestellt werden", "Impossibile ripristinare la cartella del libro", "本のフォルダーを復元できませんでした"],
+  "书籍已移出书库，文件清理失败": ["File cleanup failed for the book removed from the library", "Échec du nettoyage des fichiers du livre retiré de la bibliothèque", "Die Dateibereinigung für das aus der Bibliothek entfernte Buch ist fehlgeschlagen", "La pulizia dei file del libro rimosso dalla biblioteca non è riuscita", "ライブラリから削除した本のファイルを削除できませんでした"],
   "章节不存在": ["Chapter not found", "Chapitre introuvable", "Kapitel nicht gefunden", "Capitolo non trovato", "章が見つかりません"],
   "正文版本不存在": ["Text revision not found", "Version du texte introuvable", "Textversion nicht gefunden", "Versione del testo non trovata", "本文の版が見つかりません"],
   "章节文本文件缺失或无法读取": ["The chapter text file is missing or unreadable", "Le fichier texte du chapitre est manquant ou illisible", "Die Textdatei des Kapitels fehlt oder ist nicht lesbar", "Il file di testo del capitolo manca o non è leggibile", "章のテキストファイルが見つからないか、読み込めません"],
@@ -616,7 +625,8 @@ const diagnostics = {
 
 const englishDiagnostics = new Map([
   "分段最大长度须大于零", "短段阈值须大于零", "最大并发数须大于零", "超时时间须大于零",
-  "初始重试延迟超出范围", "缺少目标目录"
+  "初始重试延迟超出范围", "缺少目标目录", "无法移动待删除的书籍目录", "无法恢复书籍目录",
+  "书籍已移出书库，文件清理失败"
 ].map(source => [(messages[source] ?? diagnostics[source])[columns.en], source]));
 
 const diagnosticPatterns = Object.keys(diagnostics).filter(source => /\{[a-z_]+\}/.test(source)).map(source => {

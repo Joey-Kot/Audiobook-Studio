@@ -125,7 +125,10 @@ async fn serve(router: Router) -> Result<(String, tokio::task::JoinHandle<()>)> 
 }
 
 async fn run_app(root: &std::path::Path) -> Result<(String, tokio::task::JoinHandle<()>)> {
-    let studio = Studio::open(root.to_owned())?;
+    run_studio(Studio::open(root.to_owned())?).await
+}
+
+async fn run_studio(studio: crate::store::App) -> Result<(String, tokio::task::JoinHandle<()>)> {
     let listener = TcpListener::bind("127.0.0.1:0").await?;
     let address = listener.local_addr()?;
     jobs::start(studio.clone()).await?;
@@ -726,6 +729,199 @@ async fn audiobook_and_generator_through_http() -> Result<()> {
 
     server.abort();
     vendor_task.abort();
+    Ok(())
+}
+
+#[tokio::test]
+async fn deleting_book_removes_archived_chapters_exports_and_in_flight_results() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let client = crate::wire::client()?;
+    let arrived = Arc::new(tokio::sync::Notify::new());
+    let release = Arc::new(tokio::sync::Notify::new());
+    let next_arrived = Arc::new(tokio::sync::Notify::new());
+    let (url, vendor) = serve(Router::new().route(
+        "/v1/audio/speech",
+        post({
+            let arrived = arrived.clone();
+            let release = release.clone();
+            let next_arrived = next_arrived.clone();
+            move |Json(input): Json<Value>| {
+                let arrived = arrived.clone();
+                let release = release.clone();
+                let next_arrived = next_arrived.clone();
+                async move {
+                    let text = input["input"].as_str().unwrap_or_default();
+                    if text.contains("第二章 夜晚") {
+                        arrived.notify_one();
+                        release.notified().await;
+                    }
+                    if text == "保留书稿。" {
+                        next_arrived.notify_one();
+                    }
+                    ([(header::CONTENT_TYPE, "audio/wav")], wave(16_000))
+                }
+            }
+        }),
+    ))
+    .await?;
+    let studio = Studio::open(root.path().to_owned())?;
+    let engine = engine(json!({
+        "schema_version":1, "name":"Test TTS", "transport":"http", "concurrency":1,
+        "request":{"method":"POST","url":format!("{url}/v1/audio/speech"),
+            "body":{"kind":"json","value":{"input":{"$input":"segment_text"}}}},
+        "response":{"audio":{"decode":"raw"}}
+    }))?;
+    studio.save_engine(&engine, &Default::default())?;
+    studio.update_settings(|settings| {
+        settings.advanced = true;
+        settings.default_engine = Some(engine.id);
+        settings.network.concurrency = 2;
+    })?;
+    let (app, server) = run_studio(studio).await?;
+    let manuscript =
+        json!({"title":"同名书稿","text":"第一章 早晨\n\n原文。\n\n第二章 夜晚\n\n后续原文。"});
+    let book = json_request(&client, &app, "POST", "/api/books", manuscript).await?;
+    let other = json_request(
+        &client,
+        &app,
+        "POST",
+        "/api/books",
+        json!({"title":"同名书稿","text":"保留书稿。"}),
+    )
+    .await?;
+    let id = book["id"].as_str().unwrap();
+    let book_path = format!("/api/books/{id}");
+    let chapter_path =
+        |chapter: &Value| format!("/api/chapters/{}", chapter["id"].as_str().unwrap());
+    let first = &book["chapters"][0];
+    let second = &book["chapters"][1];
+    let first_job = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("{}/generate", chapter_path(first)),
+        json!({"revision":first["revision"]}),
+    )
+    .await?;
+    let finished = completed(&client, &app, first_job["id"].as_str().unwrap()).await?;
+    let audio = finished["segments"][0]["audio"].as_str().unwrap();
+    let mp3 = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("{}/export", chapter_path(first)),
+        Value::Null,
+    )
+    .await?;
+    let zip = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("{book_path}/export"),
+        json!({}),
+    )
+    .await?;
+    json_request(
+        &client,
+        &app,
+        "PUT",
+        &format!("{book_path}/chapters"),
+        json!({
+            "structure_version":book["structure_version"],
+            "chapters":[{"id":second["id"],"revision":second["revision"],"title":second["title"]}]
+        }),
+    )
+    .await?;
+    let running = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("{}/generate", chapter_path(second)),
+        json!({"revision":second["revision"]}),
+    )
+    .await?;
+    tokio::time::timeout(Duration::from_secs(5), arrived.notified()).await?;
+
+    for _ in 0..2 {
+        assert_eq!(
+            client
+                .delete(format!("{app}{book_path}"))
+                .send()
+                .await?
+                .status(),
+            StatusCode::NO_CONTENT
+        );
+    }
+    let books = json_request(&client, &app, "GET", "/api/books", Value::Null).await?;
+    assert_eq!(books.as_array().unwrap().len(), 1);
+    assert_eq!(books[0]["id"], other["id"]);
+    for path in [
+        format!("{book_path}/source"),
+        format!("{book_path}/exports/{}", zip["id"].as_str().unwrap()),
+        chapter_path(second),
+        format!("/api/jobs/{}", first_job["id"].as_str().unwrap()),
+        format!("/api/jobs/{}", running["id"].as_str().unwrap()),
+        format!("/api/audio/{audio}"),
+        format!("/api/audio/{}", mp3["id"].as_str().unwrap()),
+    ] {
+        assert_eq!(
+            client.get(format!("{app}{path}")).send().await?.status(),
+            StatusCode::BAD_REQUEST,
+            "{path}"
+        );
+    }
+    assert!(!root.path().join(format!("books/.deleted-{id}")).exists());
+
+    let remaining = &other["chapters"][0];
+    let remaining_job = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("{}/generate", chapter_path(remaining)),
+        json!({"revision":remaining["revision"]}),
+    )
+    .await?;
+    assert!(
+        tokio::time::timeout(Duration::from_millis(400), next_arrived.notified())
+            .await
+            .is_err(),
+        "a second request used the engine before the deleted book's worker exited"
+    );
+    release.notify_one();
+    tokio::time::timeout(Duration::from_secs(5), next_arrived.notified()).await?;
+    let finished = completed(&client, &app, remaining_job["id"].as_str().unwrap()).await?;
+    assert!(finished["segments"][0]["audio"].is_string());
+    assert!(!root.path().join(format!("books/{id}")).exists());
+    server.abort();
+    vendor.abort();
+    Ok(())
+}
+
+#[tokio::test]
+async fn book_delete_reports_incomplete_file_cleanup_and_supports_retry() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let (app, server) = run_app(root.path()).await?;
+    let client = crate::wire::client()?;
+    let id = Uuid::new_v4();
+    let books = root.path().join("books");
+    let staged = books.join(format!(".deleted-{id}"));
+    std::fs::create_dir(&books)?;
+    std::fs::write(&staged, b"File obstructing cleanup of the staged directory")?;
+
+    let endpoint = format!("{app}/api/books/{id}");
+    let response = client.delete(&endpoint).send().await?;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    let error: Value = response.json().await?;
+    assert_eq!(error["code"], "book_cleanup_failed");
+    assert!(staged.exists());
+
+    std::fs::rename(&staged, root.path().join("cleanup-obstruction"))?;
+    std::fs::create_dir(&staged)?;
+    std::fs::write(staged.join("source.txt"), b"Staged manuscript")?;
+    let response = client.delete(&endpoint).send().await?;
+    assert_eq!(response.status(), StatusCode::NO_CONTENT);
+    assert!(!staged.exists());
+    server.abort();
     Ok(())
 }
 

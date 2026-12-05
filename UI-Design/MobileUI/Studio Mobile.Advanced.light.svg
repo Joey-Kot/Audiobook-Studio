@@ -38,6 +38,8 @@
     <style>
       a:focus-visible { outline: none; }
       a:focus-visible &gt; rect:first-of-type { stroke: #216450; stroke-width: 1.7; }
+      #delete-book-dialog { display: none; }
+      #delete-book-dialog:target { display: inline; }
     </style>
     <clipPath id="art-cover-edge">
       <rect width="240" height="312" rx="11"/>
@@ -417,6 +419,10 @@
         <rect x="0.6" y="0.6" width="238.8" height="310.8" fill="none" rx="10.4" stroke="#fff9e9" stroke-opacity=".25" stroke-width="1.15"/>
       </g>
       <text x="56" y="104" font-size="24" fill="#1a3135" font-weight="640">潮汐来信</text>
+      <a href="#delete-book-dialog" xlink:href="#delete-book-dialog" id="delete-book" aria-label="删除书籍" aria-haspopup="dialog">
+        <rect x="218" y="74" width="40" height="36" rx="8" fill="#ffffff" stroke="#9f3549"/>
+        <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(230 84) scale(.67)" fill="none" stroke="#9f3549" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      </a>
       <rect x="266" y="74" width="108" height="36" rx="8" fill="#ffffff" stroke="#c0d1cf"/>
       <g transform="translate(282.5 84) scale(0.67)">
         <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4 M12 3v13 M7 11l5 5 5-5" stroke="#345054" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -557,6 +563,26 @@
         <path d="M3 10v4 M7.5 6v12 M12 2.5v19 M16.5 6v12 M21 10v4" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
       <text x="275.5" y="1067.04" font-size="14" fill="#ffffff" font-weight="550">生成本章</text>
+    </g>
+  </g>
+  <g id="delete-book-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-book-heading" aria-describedby="delete-book-description">
+    <rect width="100%" height="100%" fill="#20393c" opacity=".47"/>
+    <rect x="14" y="322" width="362" height="200" rx="19" fill="#f8fcf9" stroke="#c0d1cf" filter="url(#as-overlay-shadow)"/>
+    <text id="delete-book-heading" x="36" y="359" font-size="20" fill="#1a3135" font-weight="650">删除书籍？</text>
+    <g id="delete-book-description">
+      <text y="391" font-size="14" fill="#1a3135">
+        <tspan x="36">将删除「潮汐来信」及其原稿、章节、</tspan>
+        <tspan x="36" dy="22">生成任务和音频。</tspan>
+      </text>
+      <text x="36" y="437" font-size="14" fill="#465e63">此操作无法撤销。</text>
+    </g>
+    <a href="#delete-book" xlink:href="#delete-book" aria-label="取消">
+      <rect x="185" y="460" width="64" height="40" rx="8" fill="#ffffff" stroke="#7ca498"/>
+      <text x="217" y="485" font-size="14" fill="#1a3135" font-weight="600" text-anchor="middle">取消</text>
+    </a>
+    <g role="button" aria-label="确认删除">
+      <rect x="258" y="460" width="96" height="40" rx="20" fill="#a43a4e"/>
+      <text x="306" y="485" font-size="14" fill="#ffffff" font-weight="600" text-anchor="middle">确认删除</text>
     </g>
   </g>
 </svg>

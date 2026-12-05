@@ -1,14 +1,20 @@
 use crate::{
     audio,
     provider::{Engine, Options},
-    store::{self, Studio},
+    store::{self, App, Studio},
 };
 use anyhow::{Context, Result, ensure};
 use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeSet, ops::Range, sync::LazyLock};
+use std::{collections::BTreeSet, ffi::OsStr, fs, io, ops::Range, path::Path, sync::LazyLock};
 use uuid::Uuid;
+
+const DELETED_BOOK_PREFIX: &str = ".deleted-";
+
+#[derive(Debug, thiserror::Error)]
+#[error("File cleanup failed for the book removed from the library")]
+pub struct BookCleanupFailed;
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -177,6 +183,108 @@ impl Studio {
 
     pub fn book(&self, id: Uuid) -> Result<Book> {
         read_book(&self.db.lock().unwrap(), id)
+    }
+
+    pub async fn delete_book(self: &App, id: Uuid) -> Result<()> {
+        let staged = format!("{DELETED_BOOK_PREFIX}{id}");
+        {
+            let _export = self.export_lock.lock().await;
+            let _writes = self.segment_writes.write().await;
+            self.stage_book_deletion(id, &self.root.join("books").join(&staged))?;
+        }
+        let studio = self.clone();
+        tokio::task::spawn_blocking(move || studio.purge_deleted_book(staged.as_ref()))
+            .await
+            .context(BookCleanupFailed)?
+            .context(BookCleanupFailed)
+    }
+
+    fn stage_book_deletion(&self, id: Uuid, staged: &Path) -> Result<()> {
+        let key = id.to_string();
+        let path = self.root.join(format!("books/{id}"));
+        let mut db = self.db.lock().unwrap();
+        let tx = db.transaction()?;
+        tx.execute(
+            "DELETE FROM segments WHERE job IN (SELECT id FROM jobs WHERE book = ?1)",
+            [&key],
+        )?;
+        tx.execute("DELETE FROM jobs WHERE book = ?1", [&key])?;
+        tx.execute(
+            "DELETE FROM revisions WHERE chapter IN (SELECT id FROM chapters WHERE book = ?1)",
+            [&key],
+        )?;
+        tx.execute("DELETE FROM chapters WHERE book = ?1", [&key])?;
+        tx.execute(
+            "DELETE FROM audio WHERE json_extract(doc, '$.path') GLOB ?1",
+            [format!("books/{id}/*")],
+        )?;
+        let removed = tx.execute("DELETE FROM books WHERE id = ?1", [&key])?;
+        // Stage the directory before committing so a failed commit can restore it intact.
+        let moved = if removed == 0 {
+            false
+        } else {
+            match fs::rename(&path, staged) {
+                Ok(()) => true,
+                Err(error) if error.kind() == io::ErrorKind::NotFound => false,
+                Err(error) => {
+                    return Err(error).context("Could not move the book directory for deletion");
+                }
+            }
+        };
+        if let Err(error) = tx.commit() {
+            if moved {
+                fs::rename(staged, path).context("Could not restore the book directory")?;
+            }
+            return Err(error.into());
+        }
+        Ok(())
+    }
+
+    pub fn recover_book_deletions(&self) -> Result<()> {
+        let dir = self.root.join("books");
+        let entries = match fs::read_dir(&dir) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(error) => return Err(error).context("Could not read the books directory"),
+        };
+        for entry in entries {
+            let entry = entry?;
+            let name = entry.file_name();
+            let Some(id) = name
+                .to_str()
+                .and_then(|name| name.strip_prefix(DELETED_BOOK_PREFIX))
+                .and_then(|id| Uuid::parse_str(id).ok())
+            else {
+                continue;
+            };
+            if !entry.file_type()?.is_dir() {
+                continue;
+            }
+            let key = id.to_string();
+            let exists: bool = self.db.lock().unwrap().query_row(
+                "SELECT EXISTS(SELECT 1 FROM books WHERE id = ?1)",
+                [&key],
+                |row| row.get(0),
+            )?;
+            if exists {
+                fs::rename(entry.path(), dir.join(key))
+                    .context("Could not restore the book directory")?;
+            } else if let Err(error) = self.purge_deleted_book(&name) {
+                eprintln!(
+                    "Could not remove deleted book directory {}: {}",
+                    entry.path().display(),
+                    crate::config::terminal_error(&error.into())
+                );
+            }
+        }
+        Ok(())
+    }
+
+    fn purge_deleted_book(&self, name: &OsStr) -> io::Result<()> {
+        match fs::remove_dir_all(self.root.join("books").join(name)) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+            result => result,
+        }
     }
 
     pub fn chapter(&self, id: Uuid) -> Result<Chapter> {
