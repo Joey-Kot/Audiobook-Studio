@@ -24,6 +24,8 @@
   --accent-bg: light-dark(#dceee5, #2d5148);
   --accent-line: light-dark(#a7c8bb, #487568);
   --track: light-dark(#ceded7, #3a5559);
+  --scrollbar-track: light-dark(#d3e2dc, #3a5557);
+  --scrollbar-thumb: light-dark(#7ca498, #78a096);
   --wave-ahead: light-dark(#88b7a9, #527d77);
   --good: light-dark(#20614d, #99d5b7);
   --bad: light-dark(#9b3448, #ffbac1);
@@ -43,6 +45,25 @@ html[data-theme=dark] {
 
 @media (prefers-color-scheme: dark) {
   html[data-theme=system] { color-scheme: dark; }
+}
+
+@media not (forced-colors: active) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    /* The transparent border leaves the 5px rail from the SVG inside a 9px gutter. */
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent; border-radius: 100px; background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-track { background-color: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb); }
+    ::-webkit-scrollbar-thumb:hover { background-color: var(--field-focus); }
+    ::-webkit-scrollbar-button { display: none; }
+    ::-webkit-scrollbar-corner { background-color: transparent; }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -584,9 +605,6 @@ dialog form { display: grid; gap: .85rem; }
     overflow-y: auto; overscroll-behavior: contain;
   }
   .job > .actions { grid-row: 3; margin-top: .5rem; }
-  :is(.chapter-list, #studio-options, .job-errors) {
-    scrollbar-width: thin; scrollbar-color: var(--field-focus) var(--track);
-  }
 }
 
 @media (max-width: 1100px) {
