@@ -1070,6 +1070,218 @@ async fn book_delete_reports_incomplete_file_cleanup_and_supports_retry() -> Res
 }
 
 #[tokio::test]
+async fn batch_generation_queues_pending_revisions_with_saved_narration() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let studio = Studio::open(root.path().into())?;
+    let listener = TcpListener::bind("127.0.0.1:0").await?;
+    let app = format!("http://{}", listener.local_addr()?);
+    let app_studio = studio.clone();
+    // Serve the API without starting dispatch so the existing queued states stay deterministic.
+    let server = tokio::spawn(async move {
+        let _ = api::serve(listener, app_studio).await;
+    });
+    let client = crate::wire::client()?;
+    let engine_config = |name| {
+        json!({
+            "config":{"name":name,"base_url":format!("{app}/v1"),"model":"model","voice":"reader","speed":true},
+            "tokens":tts_tokens()
+        })
+    };
+    let default = json_request(
+        &client,
+        &app,
+        "POST",
+        "/api/engines",
+        engine_config("Default"),
+    )
+    .await?;
+    let alternate = json_request(
+        &client,
+        &app,
+        "POST",
+        "/api/engines",
+        engine_config("Alternate"),
+    )
+    .await?;
+    let original = (1..=10)
+        .map(|index| format!("第{index}章 测试{index}\n这是第{index}章的正文。"))
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    let book = json_request(
+        &client,
+        &app,
+        "POST",
+        "/api/books",
+        json!({ "title":"批量测试", "text":original }),
+    )
+    .await?;
+    let book_path = format!("/api/books/{}", book["id"].as_str().unwrap());
+    let chapters = book["chapters"].as_array().unwrap();
+    assert_eq!(chapters.len(), 10);
+    let chapter_path =
+        |index: usize| format!("/api/chapters/{}", chapters[index]["id"].as_str().unwrap());
+    json_request(
+        &client,
+        &app,
+        "PUT",
+        &format!("{book_path}/voice"),
+        json!({"engine":default["id"], "options":{"speed":1.2}}),
+    )
+    .await?;
+    json_request(
+        &client,
+        &app,
+        "PUT",
+        &format!("{}/voice", chapter_path(3)),
+        json!({"engine":alternate["id"], "options":{"speed":0.9}}),
+    )
+    .await?;
+
+    let mut existing = std::collections::BTreeMap::new();
+    for index in [0, 1, 4, 5, 6, 7, 9] {
+        let job = json_request(
+            &client,
+            &app,
+            "POST",
+            &format!("{}/generate", chapter_path(index)),
+            json!({"revision":chapters[index]["revision"]}),
+        )
+        .await?;
+        existing.insert(index, job["id"].as_str().unwrap().to_owned());
+    }
+    for index in [4, 7] {
+        json_request(
+            &client,
+            &app,
+            "POST",
+            &format!("/api/jobs/{}/stop", existing[&index]),
+            Value::Null,
+        )
+        .await?;
+    }
+    let last_existing = {
+        let db = studio.db.lock().unwrap();
+        db.execute(
+            "UPDATE segments SET state = 'done' WHERE job IN (?1, ?2)",
+            [&existing[&0], &existing[&6]],
+        )?;
+        db.execute(
+            "UPDATE segments SET state = 'unknown' WHERE job = ?1",
+            [&existing[&5]],
+        )?;
+        let checkpoint = r#"{"task_id":"vendor-job"}"#;
+        db.execute(
+            "UPDATE segments SET checkpoint = ?1 WHERE job = ?2",
+            [checkpoint, &existing[&7]],
+        )?;
+        db.execute(
+            "UPDATE segments SET state = 'failed', error = 'poll failed', checkpoint = ?1 WHERE job = ?2",
+            [checkpoint, &existing[&9]],
+        )?;
+        db.query_row("SELECT MAX(rowid) FROM jobs", [], |row| {
+            row.get::<_, i64>(0)
+        })?
+    };
+    let mut revised = Value::Null;
+    for index in [5, 6, 7, 9] {
+        let edit = json_request(
+            &client,
+            &app,
+            "PUT",
+            &chapter_path(index),
+            json!({"revision":chapters[index]["revision"], "text":"这里有新的正文。"}),
+        )
+        .await?;
+        if index == 6 {
+            revised = edit["revision"].clone();
+        }
+    }
+    // Simulate a stored value that is invalid for the engine's current option schema.
+    studio.set_voice(
+        chapters[8]["id"].as_str().unwrap().parse()?,
+        true,
+        Some(&crate::books::Voice {
+            engine: Some(default["id"].as_str().unwrap().parse()?),
+            options: Options::from([("speed".to_owned(), json!(10))]),
+        }),
+    )?;
+
+    let batch = format!("{book_path}/generate");
+    let queue = || json_request(&client, &app, "POST", &batch, Value::Null);
+    let (first, second) = tokio::try_join!(queue(), queue())?;
+    assert_eq!(
+        first["submitted"].as_u64().unwrap() + second["submitted"].as_u64().unwrap(),
+        3,
+        "{first} {second}"
+    );
+    for result in [first, second] {
+        assert_eq!(result["complete"], 1);
+        assert_eq!(
+            result["submitted"].as_u64().unwrap() + result["active"].as_u64().unwrap(),
+            4
+        );
+        let issues = result["issues"].as_array().unwrap();
+        assert_eq!(issues.len(), 5, "{issues:?}");
+        for (issue, index) in issues.iter().zip([4, 5, 7, 8, 9]) {
+            assert_eq!(issue["chapter"], chapters[index]["id"]);
+            assert!(!issue["error"].as_str().unwrap().is_empty());
+        }
+    }
+
+    let rows = {
+        let db = studio.db.lock().unwrap();
+        let mut statement = db.prepare(
+            "SELECT chapter, revision, engine, json_extract(options, '$.speed'), whole
+            FROM jobs WHERE rowid > ?1 ORDER BY rowid",
+        )?;
+        statement
+            .query_map([last_existing], |row| {
+                Ok(json!([
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, f64>(3)?,
+                    row.get::<_, bool>(4)?
+                ]))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    assert_eq!(
+        rows,
+        [
+            json!([
+                chapters[2]["id"],
+                chapters[2]["revision"],
+                default["id"],
+                1.2,
+                true
+            ]),
+            json!([
+                chapters[3]["id"],
+                chapters[3]["revision"],
+                alternate["id"],
+                0.9,
+                true
+            ]),
+            json!([chapters[6]["id"], revised, default["id"], 1.2, true]),
+        ]
+    );
+    for index in [4, 5, 7, 9] {
+        let current_job = json_request(
+            &client,
+            &app,
+            "GET",
+            &format!("{}/job", chapter_path(index)),
+            Value::Null,
+        )
+        .await?;
+        assert_eq!(current_job["id"], existing[&index]);
+    }
+    server.abort();
+    Ok(())
+}
+
+#[tokio::test]
 async fn deleting_engines_updates_inheritance_and_preserves_queued_jobs() -> Result<()> {
     let root = tempfile::tempdir()?;
     let studio = Studio::open(root.path().into())?;
@@ -2371,6 +2583,155 @@ fn segmentation_joins_short_runs_and_prefers_sentence_boundaries() -> Result<()>
     );
     let ranges = crate::books::segments("甲乙丙丁戊己庚辛", 3, split, |_| Ok(true))?;
     assert_eq!(ranges, [0..18, 18..24]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn advanced_provider_uses_network_concurrency_after_upgrade() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let in_flight = Arc::new(AtomicUsize::new(0));
+    let gate = Arc::new(tokio::sync::Semaphore::new(0));
+    let (url, vendor) = serve(Router::new().route(
+        "/speech",
+        post({
+            let (in_flight, gate) = (in_flight.clone(), gate.clone());
+            move |Json(_): Json<Value>| {
+                let (in_flight, gate) = (in_flight.clone(), gate.clone());
+                async move {
+                    in_flight.fetch_add(1, Ordering::SeqCst);
+                    gate.acquire().await.unwrap().forget();
+                    in_flight.fetch_sub(1, Ordering::SeqCst);
+                    ([(header::CONTENT_TYPE, "audio/wav")], wave(16_000))
+                }
+            }
+        }),
+    ))
+    .await?;
+    let new_engine = |name, cap| {
+        let mut definition = json!({
+            "schema_version":1, "name":name, "transport":"http",
+            "request":{"method":"POST", "url":format!("{url}/speech"),
+                "body":{"kind":"json", "value":{"input":{"$input":"segment_text"}}}},
+            "response":{"audio":{"decode":"raw"}}
+        });
+        if let Some(cap) = cap {
+            definition["concurrency"] = json!(cap);
+        }
+        engine(definition)
+    };
+    let legacy = new_engine("Legacy provider", Some(1))?;
+    let capped = new_engine("Provider with explicit limit", Some(2))?;
+    let inherited = new_engine("Provider with no limit", None)?;
+    assert!(
+        !serde_json::to_value(&inherited.provider)?
+            .as_object()
+            .unwrap()
+            .contains_key("concurrency")
+    );
+    assert!(new_engine("Zero limit", Some(0)).is_err());
+    assert!(new_engine("Explicit limit of 10", Some(10)).is_ok());
+
+    let enqueue = |studio: &Studio, engine: &Engine| -> Result<Value> {
+        let manuscript = (0..11)
+            .map(|index| format!("独立的合成片段 {index}"))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let book = studio.import("并发验收", &manuscript, Default::default())?;
+        let chapter = &book.chapters[0];
+        let voice = crate::books::Voice {
+            engine: Some(engine.id),
+            options: Options::new(),
+        };
+        Ok(serde_json::to_value(jobs::enqueue(
+            studio,
+            chapter.id,
+            chapter.revision,
+            Some(&voice),
+            None,
+            false,
+            None,
+        )?)?)
+    };
+    let studio = Studio::open(root.path().to_owned())?;
+    studio.update_settings(|settings| settings.advanced = true)?;
+    for engine in [&legacy, &capped] {
+        studio.save_engine(engine, &Default::default())?;
+    }
+    let draft = crate::store::Draft {
+        id: legacy.id,
+        revision: Uuid::new_v4(),
+        provider: legacy.provider.clone(),
+        materials: Default::default(),
+        tested: Some(legacy.clone()),
+        preview: None,
+    };
+    studio.save_draft(&draft, None, None)?;
+    let legacy_job = enqueue(&studio, &legacy)?;
+    let capped_job = enqueue(&studio, &capped)?;
+    let capped_job_id = capped_job["id"].as_str().unwrap().parse()?;
+    jobs::stop(&studio, capped_job_id)?;
+    studio
+        .db
+        .lock()
+        .unwrap()
+        .pragma_update(None, "user_version", 3)?;
+    drop(studio);
+
+    let studio = Studio::open(root.path().to_owned())?;
+    let migrated = studio.engine(legacy.id)?.unwrap();
+    assert_eq!(migrated.version, legacy.version);
+    assert_eq!(migrated.provider.concurrency, None);
+    assert_eq!(
+        studio.engine(capped.id)?.unwrap().provider.concurrency,
+        Some(2)
+    );
+    let migrated_draft = studio.draft(legacy.id)?.unwrap();
+    assert_eq!(migrated_draft.provider.concurrency, None);
+    assert_eq!(
+        migrated_draft.tested.as_ref().unwrap().provider.concurrency,
+        None
+    );
+    assert_ne!(migrated_draft.revision, draft.revision);
+    assert!(
+        studio
+            .save_draft(&draft, Some(draft.revision), None)
+            .is_err()
+    );
+    studio.save_draft(&migrated_draft, Some(migrated_draft.revision), None)?;
+    // The test installs voice engines directly, without a text profile to restore advanced mode.
+    studio.update_settings(|settings| settings.advanced = true)?;
+    let (app, server) = run_studio(studio.clone()).await?;
+    let client = crate::wire::client()?;
+    let verify_limit = async |job: Value, limit| -> Result<()> {
+        assert_eq!(job["total"], 11);
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while in_flight.load(Ordering::SeqCst) < limit {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .with_context(|| {
+            format!(
+                "Expected {limit} simultaneous requests, saw {}",
+                in_flight.load(Ordering::SeqCst)
+            )
+        })?;
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        assert_eq!(in_flight.load(Ordering::SeqCst), limit);
+        gate.add_permits(11);
+        assert_eq!(
+            completed(&client, &app, job["id"].as_str().unwrap()).await?["done"],
+            11
+        );
+        Ok(())
+    };
+    verify_limit(legacy_job, 10).await?;
+    jobs::retry(&studio, capped_job_id, false)?;
+    verify_limit(capped_job, 2).await?;
+    studio.save_engine(&inherited, &Default::default())?;
+    verify_limit(enqueue(&studio, &inherited)?, 10).await?;
+    server.abort();
+    vendor.abort();
     Ok(())
 }
 

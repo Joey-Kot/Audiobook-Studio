@@ -143,25 +143,30 @@
         <rect x="32" y="148" width="835" height="570" rx="17" fill="url(#as-surface)" stroke="#c0d1cf"/>
         <text x="56" y="188" font-size="19" font-weight="620" fill="#1a3135" text-anchor="start">Provider 生成器</text>
         <text x="56" y="216" font-size="14" font-weight="440" fill="#465e63" text-anchor="start">请先配置文本 API</text>
-        <rect x="711" y="200" width="132" height="34" rx="8" fill="#ffffff" stroke="#c0d1cf"/>
-        <text x="777.0" y="222" font-size="14" font-weight="580" fill="#1a3135" text-anchor="middle">配置文本 API</text>
+        <rect x="712.75" y="200" width="130.25" height="34" rx="17" fill="#d9eee4"/>
+        <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4" transform="translate(725.25 209) scale(.67)" fill="none" stroke="#205f50" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="747.25" y="222.5" font-size="14" fill="#205f50" font-weight="600">配置文本 API</text>
         <text x="56" y="246" font-size="14" font-weight="550" fill="#345054" text-anchor="start">厂商资料</text>
         <rect x="56" y="256" width="787" height="234" rx="8" fill="#e8efeb" stroke="#c0d1cf"/>
         <text x="69" y="282" font-size="14" font-weight="500" fill="#465e63" text-anchor="start">粘贴地址、请求结构和音频响应示例</text>
         <text x="56" y="520" font-size="14" font-weight="550" fill="#345054" text-anchor="start">希望开放的设置</text>
         <rect x="56" y="530" width="787" height="102" rx="8" fill="#e8efeb" stroke="#c0d1cf"/>
         <text x="69" y="556" font-size="14" font-weight="500" fill="#465e63" text-anchor="start">例如固定音色和语速，只开放音调</text>
-        <rect x="56" y="654" width="106" height="40" rx="8" fill="#216450"/>
-        <text x="109.0" y="679.0" font-size="14" font-weight="580" fill="#ffffff" text-anchor="middle">生成草稿</text>
+        <rect x="56" y="654" width="108" height="40" rx="20" fill="#256d57"/>
+        <path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4-2.4 6.1-2.4-6.1-6.1-2.4 6.1-2.4zM20 17v4m-2-2h4" transform="translate(69.75 666) scale(.67)" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="92.5" y="679.25" font-size="14" fill="#ffffff" font-weight="600">生成草稿</text>
       </g>
       <g id="provider-draft">
         <rect x="885" y="148" width="835" height="520" rx="17" fill="url(#as-surface)" stroke="#c0d1cf"/>
         <text x="909" y="188" font-size="19" font-weight="620" fill="#1a3135" text-anchor="start">Provider 草稿</text>
         <g id="delete-draft" role="button" aria-label="删除草稿" aria-disabled="true" opacity=".58">
-          <rect x="1501" y="162" width="108" height="39" rx="8" fill="#ffffff" stroke="#9f3549"/>
-          <text x="1555" y="188" font-size="14" fill="#9f3549" font-weight="600" text-anchor="middle">删除草稿</text>
+          <rect x="1499" y="162" width="102.25" height="39" rx="19.5" fill="#f8dce3"/>
+          <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(1510.5 173.5) scale(.67)" fill="none" stroke="#923246" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="1532" y="186.75" font-size="14" fill="#923246" font-weight="600">删除草稿</text>
         </g>
-        <text x="1696" y="188" font-size="14" font-weight="550" fill="#216450" text-anchor="end">新草稿</text>
+        <rect x="1609.25" y="162" width="86.75" height="39" rx="19.5" fill="#d9eee4"/>
+        <path d="M12 5v14M5 12h14" transform="translate(1620 173.5) scale(.67)" fill="none" stroke="#205f50" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="1641" y="186.75" font-size="14" fill="#205f50" font-weight="600">新草稿</text>
         <text x="909" y="229" font-size="14" font-weight="550" fill="#345054" text-anchor="start">已保存草稿</text>
         <rect x="909" y="239" width="787" height="40" rx="8" fill="#e8efeb" stroke="#c0d1cf"/>
         <text x="922" y="265" font-size="14" font-weight="500" fill="#465e63" text-anchor="start">选择草稿</text>
@@ -169,8 +174,9 @@
         <text x="909" y="314" font-size="14" font-weight="550" fill="#345054" text-anchor="start">工作流 JSON</text>
         <rect x="909" y="324" width="787" height="254" rx="8" fill="#e8efeb" stroke="#c0d1cf"/>
         <text x="922" y="350" font-size="14" font-weight="500" fill="#465e63" text-anchor="start">生成草稿，或粘贴 Provider JSON</text>
-        <rect x="909" y="603" width="154" height="40" rx="8" fill="#ffffff" stroke="#c0d1cf"/>
-        <text x="986.0" y="628.0" font-size="14" font-weight="580" fill="#1a3135" text-anchor="middle">校验并保存草稿</text>
+        <rect x="909" y="603" width="148.25" height="40" rx="20" fill="#e5eeeb"/>
+        <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(922.5 615.25) scale(.67)" fill="none" stroke="#304b4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="943.75" y="628.25" font-size="14" fill="#304b4f" font-weight="600">校验并保存草稿</text>
       </g>
     </g>
     <g id="advanced-mode-control" transform="translate(-877 74)">

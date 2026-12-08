@@ -34,15 +34,13 @@ pub struct Provider {
     pub poll: Option<Poll>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session: Option<Session>,
-    #[serde(default = "one")]
-    pub concurrency: u8,
+    /// Maximum simultaneous segment synthesis workflows per engine. Omit to use the global limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub concurrency: Option<u32>,
     #[serde(default = "timeout")]
     pub timeout_seconds: u64,
 }
 
-fn one() -> u8 {
-    1
-}
 fn timeout() -> u64 {
     120
 }
@@ -604,7 +602,7 @@ impl Provider {
             "input_limit.max_exclusive 超出范围"
         );
         ensure!(
-            (1..=8).contains(&self.concurrency) && (5..=1800).contains(&self.timeout_seconds),
+            self.concurrency != Some(0) && (5..=1800).contains(&self.timeout_seconds),
             "Provider 并发数或超时超出范围"
         );
         ensure!(

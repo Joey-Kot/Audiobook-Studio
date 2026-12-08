@@ -160,17 +160,13 @@
           <path d="M6 9l6 6 6-6" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
         <a href="Text%20API%20Mobile.dark.svg" aria-label="配置文本 API" xlink:href="Text%20API%20Mobile.dark.svg">
-          <rect x="246" y="478" width="112" height="27" rx="8" fill="#30564b"/>
-          <g transform="translate(253.06 483.5) scale(0.67)">
-            <path d="M4 6h7 M15 6h5 M4 12h2 M10 12h10 M4 18h10 M18 18h2 M11 4v4 M7 10v4 M15 16v4" stroke="#9be0be" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <text x="276.06" y="495.82" font-size="12" fill="#9be0be" font-weight="550">配置文本 API</text>
+          <rect x="244.25" y="478" width="113.75" height="27" rx="13.5" fill="#30564b"/>
+          <path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h4m4 0h10m-9-14v4m5 2v4M9 16v4" transform="translate(254.75 483.5) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="276" y="496" font-size="12" fill="#a8e7c8" font-weight="600">配置文本 API</text>
         </a>
-        <rect x="32" y="565" width="155" height="38" rx="8" fill="#30564b"/>
-        <g transform="translate(56 576) scale(0.67)">
-          <path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z M19 2v4 M17 4h4" stroke="#9be0be" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <text x="79" y="589.04" font-size="14" fill="#9be0be" font-weight="550">重新生成草稿</text>
+        <rect x="32" y="565" width="131" height="38" rx="19" fill="#30564b"/>
+        <path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4-2.4 6.1-2.4-6.1-6.1-2.4 6.1-2.4zM20 17v4m-2-2h4" transform="translate(44 576) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="65.5" y="589.25" font-size="14" fill="#a8e7c8" font-weight="600">重新生成草稿</text>
       </g>
       <g id="provider-draft">
         <rect x="16" y="639" width="358" height="677" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
@@ -181,10 +177,13 @@
         <text x="69" y="677" font-size="16" fill="#ecf5f2" font-weight="590">Provider 草稿</text>
         <g id="draft-actions">
           <a href="Advanced%20Engines%20Mobile.Delete.dark.svg" xlink:href="Advanced%20Engines%20Mobile.Delete.dark.svg" id="delete-draft" aria-label="删除草稿">
-            <rect x="195" y="650" width="87" height="39" rx="8" fill="#20363a" stroke="#ffb7bf"/>
-            <text x="238.5" y="675" font-size="14" fill="#ffb7bf" font-weight="600" text-anchor="middle">删除草稿</text>
+            <rect x="183" y="650" width="90.75" height="39" rx="19.5" fill="#5b333e"/>
+            <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(191.25 661.5) scale(.67)" fill="none" stroke="#ffc4cd" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+            <text x="211.75" y="674.5" font-size="13" fill="#ffc4cd" font-weight="600">删除草稿</text>
           </a>
-          <text x="324" y="675" font-size="14" fill="#9be0be" font-weight="550" text-anchor="middle">新草稿</text>
+          <rect x="281.75" y="650" width="76.25" height="39" rx="19.5" fill="#30564b"/>
+          <path d="M12 5v14M5 12h14" transform="translate(289.25 661.5) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="309.25" y="674.5" font-size="13" fill="#a8e7c8" font-weight="600">新草稿</text>
         </g>
         <g id="saved-drafts">
           <text x="32" y="706" font-size="14" font-weight="550" fill="#d4e4e0">已保存草稿</text>
@@ -231,16 +230,12 @@
           <text x="55" y="1134" font-size="14" fill="#addfc7" font-weight="550">短句试听通过</text>
           <text x="357" y="1134" font-size="13" fill="#b0c4c3" font-weight="450" text-anchor="end">MP3  ·  00:06</text>
           <path d="M32 1159L358 1159" stroke="#384e50" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="32" y="1181" width="119" height="40" rx="8" fill="#20363a" stroke="#45605f"/>
-          <g transform="translate(52 1193) scale(0.67)">
-            <path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2 M3.5 12.5h3v7h-2c-1 0-1.5-.7-1.5-1.8v-3.5c0-1 .1-1.5.5-1.7z M20.5 12.5h-3v7h2c1 0 1.5-.7 1.5-1.8v-3.5c0-1-.1-1.5-.5-1.7z" stroke="#d4e4e0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <text x="75" y="1206.04" font-size="14" fill="#d4e4e0" font-weight="550">再次试听</text>
-          <rect x="185" y="1181" width="173" height="40" rx="20" fill="#93d9b6"/>
-          <g transform="translate(225 1193) scale(0.67)">
-            <path d="M4.5 12l4.6 4.6L19.5 6.5" stroke="#122f28" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <text x="248" y="1206.04" font-size="14" fill="#122f28" font-weight="550">保存并启用</text>
+          <rect x="32" y="1181" width="107" height="40" rx="20" fill="#30564b"/>
+          <path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2m-17-1.5h3v7h-2c-1 0-1.5-.7-1.5-1.8zm17 0h-3v7h2c1 0 1.5-.7 1.5-1.8z" transform="translate(46.5 1193.25) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="67.75" y="1206.25" font-size="14" fill="#a8e7c8" font-weight="600">再次试听</text>
+          <rect x="239.5" y="1181" width="118.5" height="40" rx="20" fill="#93d9b6"/>
+          <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(253 1193.25) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="273.5" y="1206.25" font-size="14" fill="#122f28" font-weight="600">保存并启用</text>
         </g>
       </g>
       <g id="advanced-mode-control" transform="translate(-14 63)">

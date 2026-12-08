@@ -138,9 +138,10 @@
       <g id="profiles">
         <rect x="16" y="126" width="358" height="126" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
         <text x="32" y="156" font-size="15" fill="#ecf5f2" font-weight="570">已保存的引擎</text>
-        <rect x="325" y="137" width="30" height="30" rx="8" fill="#253d41" stroke="#45605f"/>
-        <g transform="translate(331 143) scale(0.75)">
-          <path d="M12 5v14 M5 12h14" stroke="#b0c4c3" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="new-engine" role="button" aria-label="新建">
+          <rect x="291.25" y="137" width="66.75" height="32" rx="16" fill="#30564b"/>
+          <path d="M12 5v14M5 12h14" transform="translate(300.5 145) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="320.5" y="158" font-size="13" fill="#a8e7c8" font-weight="600">新建</text>
         </g>
         <rect x="32" y="180" width="326" height="51" rx="7" fill="#30564b" stroke="#7cafa3"/>
         <g transform="translate(46 198) scale(0.67)">
@@ -161,8 +162,9 @@
         </g>
         <text x="69" y="304" font-size="16" fill="#ecf5f2" font-weight="590">连接设置</text>
         <a href="Engines%20Mobile.Delete.dark.svg" xlink:href="Engines%20Mobile.Delete.dark.svg" aria-label="删除引擎" id="delete-engine">
-          <rect x="266" y="280" width="92" height="38" rx="8" fill="#20363a" stroke="#ffb7bf"/>
-          <text x="312.0" y="304.0" font-size="14" fill="#ffb7bf" font-weight="600" text-anchor="middle">删除引擎</text>
+          <rect x="256" y="280" width="102" height="38" rx="19" fill="#5b333e"/>
+          <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(268 291) scale(.67)" fill="none" stroke="#ffc4cd" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="288.5" y="304.25" font-size="14" fill="#ffc4cd" font-weight="600">删除引擎</text>
         </a>
         <text x="32" y="349" font-size="14" fill="#b0c4c3" font-weight="520">配置名称</text>
         <rect x="32" y="361" width="326" height="37" rx="7" fill="#253d41" stroke="#45605f"/>
@@ -198,8 +200,9 @@
         <g transform="translate(167 770) scale(0.67)">
           <path d="M6 9l6 6 6-6" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <rect x="233" y="758" width="125" height="38" rx="19" fill="#93d9b6"/>
-        <text x="295.5" y="782.04" font-size="14" fill="#122f28" font-weight="550" text-anchor="middle">保存配置</text>
+        <rect x="256.75" y="758" width="101.25" height="38" rx="19" fill="#93d9b6"/>
+        <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(268.25 769.25) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="288.75" y="782.25" font-size="14" fill="#122f28" font-weight="600">保存配置</text>
       </g>
       <g id="engine-preview">
         <rect x="16" y="832" width="358" height="252" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
@@ -211,11 +214,9 @@
         <rect x="32" y="894" width="326" height="67" rx="7" fill="#253d41" stroke="#45605f"/>
         <text x="44" y="921" font-size="15" fill="#ecf5f2" font-weight="400">退潮了。灯塔脚下，最后一班渡船</text>
         <text x="44" y="945" font-size="15" fill="#ecf5f2" font-weight="400">正缓缓离开码头。</text>
-        <rect x="32" y="978" width="112" height="34" rx="8" fill="#30564b"/>
-        <g transform="translate(50.5 987) scale(0.67)">
-          <path d="M3 10v4 M7.5 6v12 M12 2.5v19 M16.5 6v12 M21 10v4" stroke="#9be0be" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-        <text x="73.5" y="999.68" font-size="13" fill="#9be0be" font-weight="550">合成试听</text>
+        <rect x="32" y="978" width="95" height="34" rx="17" fill="#30564b"/>
+        <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" transform="translate(42.5 987) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="63.75" y="1000" font-size="13" fill="#a8e7c8" font-weight="600">生成试听</text>
         <text x="358" y="1000" font-size="13" fill="#b0c4c3" font-weight="500" text-anchor="end">MP3  ·  00:06</text>
         <circle cx="47.5" cy="1046.5" r="15.5" fill="#93d9b6"/>
         <g transform="translate(40.99 1039.99) scale(0.54)">

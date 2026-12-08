@@ -148,7 +148,7 @@
         <rect x="275" y="265" width="160" height="42" fill="#253d41" rx="8" stroke="#45605f"/>
         <text x="288" y="292" font-size="16" fill="#ecf5f2" font-weight="450" text-anchor="start">10</text>
       </g>
-      <text x="275" y="329" font-size="14" fill="#b0c4c3" font-weight="450" text-anchor="start">关闭后逐个发送合成请求。</text>
+      <text x="275" y="329" font-size="14" fill="#b0c4c3" font-weight="450" text-anchor="start">关闭后逐个发送。引擎设有上限时也会生效。</text>
       <path d="M275 349H952" fill="none" stroke="#3a5557"/>
       <text x="275" y="382" font-size="15" fill="#ecf5f2" font-weight="570" text-anchor="start">HTTP/2</text>
       <g role="switch" aria-label="HTTP/2" aria-checked="true">
@@ -197,8 +197,9 @@
       <text x="1018" y="469" font-size="14" fill="#b0c4c3" font-weight="450" text-anchor="start">首次按此延迟等待，之后按指数退避增加。</text>
     </g>
     <g role="button" aria-label="保存设置" id="save-settings">
-      <rect x="1622" y="513" width="98" height="40" fill="#93d9b6" rx="8"/>
-      <text x="1671" y="539" font-size="15" fill="#122f28" font-weight="600" text-anchor="middle">保存设置</text>
+      <rect x="1609.75" y="513" width="110.25" height="40" rx="20" fill="#93d9b6"/>
+      <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(1623.25 525.25) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="1644.75" y="538.75" font-size="15" fill="#122f28" font-weight="600">保存设置</text>
     </g>
   </g>
 </svg>

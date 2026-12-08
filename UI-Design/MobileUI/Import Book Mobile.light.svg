@@ -415,10 +415,10 @@
       <text x="18" y="145" fill="#1a3135" font-size="29" font-weight="650" letter-spacing="1">书库</text>
       <g role="button" aria-label="导入书稿">
         <rect x="260" y="115" width="112" height="36" fill="#256d57" rx="18" fill-opacity="1"/>
-        <g transform="translate(277 124.5) scale(0.7083333333333334)" aria-hidden="true">
+        <g transform="translate(277.75 124.5) scale(0.7083333333333334)" aria-hidden="true">
           <path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <text x="301" y="137.86" fill="#ffffff" font-size="13.5" font-weight="620" text-anchor="start">导入书稿</text>
+        <text x="298.5" y="138.25" fill="#ffffff" font-size="13.5" font-weight="620" text-anchor="start">导入书稿</text>
       </g>
     </g>
     <g id="book-shelf" role="group" aria-label="全部书稿">
@@ -493,10 +493,10 @@
       <rect x="116" y="936" width="145.6" height="5" fill="#256d57" rx="2.5"/>
       <a href="Studio%20Mobile.light.svg" aria-label="打开制作台" xlink:href="Studio%20Mobile.light.svg" tabindex="-1">
         <rect x="116" y="957" width="126" height="34" fill="#256d57" rx="17" fill-opacity="1"/>
-        <g transform="translate(133.25 965.5) scale(0.7083333333333334)" aria-hidden="true">
+        <g transform="translate(134.25 965.5) scale(0.7083333333333334)" aria-hidden="true">
           <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <text x="157.25" y="978.86" fill="#ffffff" font-size="13.5" font-weight="620" text-anchor="start">打开制作台</text>
+        <text x="154.75" y="979.25" fill="#ffffff" font-size="13.5" font-weight="620" text-anchor="start">打开制作台</text>
       </a>
     </g>
     <g id="last-preview" aria-label="最近试听">
@@ -525,21 +525,21 @@
     <text x="42" y="268" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">输入书名</text>
     <rect x="30" y="302" width="330" height="59" fill="#f3f8f6" stroke="#c0d1cf" rx="8"/>
     <rect x="40" y="311" width="132" height="41" fill="#ffffff" stroke="#c0d1cf" rx="7"/>
-    <path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" transform="translate(51 323) scale(.72)" fill="none" stroke="#216450" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="115" y="336" font-size="13" fill="#216450" font-weight="600" text-anchor="middle">选择 TXT 文件</text>
+    <path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" transform="translate(53.25 322.75) scale(.72)" fill="none" stroke="#216450" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="116" y="336.5" font-size="13" fill="#216450" font-weight="600" text-anchor="middle">选择 TXT 文件</text>
     <text x="185" y="337" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">未选择文件</text>
     <text x="30" y="395" font-size="14" fill="#1a3135" font-weight="550" text-anchor="start">书稿正文</text>
     <rect x="30" y="406" width="330" height="203" fill="#f3f8f6" stroke="#c0d1cf" rx="8"/>
     <text x="42" y="433" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">第一章　潮声入夜</text>
-    <rect x="269" y="632" width="91" height="40" fill="#256d57" rx="20"/>
-    <text x="314.5" y="658" font-size="14" fill="#ffffff" font-weight="600" text-anchor="middle">导入书稿</text>
+    <rect x="267.5" y="632" width="92.5" height="40" fill="#256d57" rx="20"/>
+    <text x="313.5" y="657.25" font-size="14" fill="#ffffff" font-weight="600" text-anchor="middle">导入书稿</text>
     <a href="Library%20Mobile.light.svg" aria-label="关闭弹窗" xlink:href="Library%20Mobile.light.svg">
       <rect x="324" y="147" width="36" height="36" fill="#ffffff" stroke="#c0d1cf" rx="8"/>
       <path d="M337 160l10 10m0-10l-10 10" fill="none" stroke="#216450" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </a>
     <a href="Library%20Mobile.light.svg" aria-label="取消" xlink:href="Library%20Mobile.light.svg">
-      <rect x="193" y="632" width="66" height="40" fill="#ffffff" stroke="#c0d1cf" rx="8"/>
-      <text x="226" y="658" font-size="14" fill="#1a3135" font-weight="600" text-anchor="middle">取消</text>
+      <rect x="193" y="632" width="64.5" height="40" fill="#ffffff" stroke="#c0d1cf" rx="8"/>
+      <text x="225.25" y="657.25" font-size="14" fill="#1a3135" font-weight="600" text-anchor="middle">取消</text>
     </a>
   </g>
 </svg>

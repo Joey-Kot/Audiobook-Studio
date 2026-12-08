@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="1323" viewBox="0 0 390 1323" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="1414" viewBox="0 0 390 1414" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
   <title id="screen-title">Audiobook Studio · 章节制作台</title>
   <desc id="screen-description">章节制作台的静态界面设计稿。画面中的书稿、进度与试听状态为示例。</desc>
   <defs>
@@ -38,8 +38,8 @@
     <style>
       a:focus-visible { outline: none; }
       a:focus-visible &gt; rect:first-of-type { stroke: #9be0be; stroke-width: 1.7; }
-      #delete-book-dialog { display: none; }
-      #delete-book-dialog:target { display: inline; }
+      #delete-book-dialog, #batch-generate-dialog { display: none; }
+      #delete-book-dialog:target, #batch-generate-dialog:target { display: inline; }
     </style>
     <clipPath id="art-cover-edge">
       <rect width="240" height="312" rx="11"/>
@@ -358,9 +358,9 @@
       <path d="M30 119h65" stroke="#6c7751" stroke-width="1.4"/>
     </g>
   </defs>
-  <rect x="0" y="0" width="390" height="1323" fill="url(#as-background)"/>
-  <rect x="0" y="0" width="390" height="1323" fill="url(#as-air)" pointer-events="none"/>
-  <rect x="0" y="0" width="390" height="1323" fill="url(#as-warm)" pointer-events="none"/>
+  <rect x="0" y="0" width="390" height="1414" fill="url(#as-background)"/>
+  <rect x="0" y="0" width="390" height="1414" fill="url(#as-air)" pointer-events="none"/>
+  <rect x="0" y="0" width="390" height="1414" fill="url(#as-warm)" pointer-events="none"/>
   <g id="top-navigation">
     <rect x="0" y="0" width="390" height="104" fill="#182e35" fill-opacity=".38"/>
     <path d="M0 103.5H390" fill="none" stroke="#45605f" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.63"/>
@@ -420,14 +420,13 @@
       </g>
       <text x="56" y="104" font-size="24" fill="#ecf5f2" font-weight="640">潮汐来信</text>
       <a href="#delete-book-dialog" xlink:href="#delete-book-dialog" id="delete-book" aria-label="删除书籍" aria-haspopup="dialog">
-        <rect x="218" y="74" width="40" height="36" rx="8" fill="#20363a" stroke="#ffb7bf"/>
-        <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(230 84) scale(.67)" fill="none" stroke="#ffb7bf" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <rect x="172" y="74" width="97" height="36" rx="18" fill="#5b333e"/>
+        <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(183.5 84) scale(.67)" fill="none" stroke="#ffc4cd" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="204" y="97" font-size="13" fill="#ffc4cd" font-weight="600">删除书籍</text>
       </a>
-      <rect x="266" y="74" width="108" height="36" rx="8" fill="#20363a" stroke="#45605f"/>
-      <g transform="translate(282.5 84) scale(0.67)">
-        <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4 M12 3v13 M7 11l5 5 5-5" stroke="#d4e4e0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <text x="305.5" y="96.68" font-size="13" fill="#d4e4e0" font-weight="550">导出音频</text>
+      <rect x="277" y="74" width="97" height="36" rx="18" fill="#344c50"/>
+      <path d="M12 4v12m-4-4 4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" transform="translate(288.5 84) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="308.75" y="97" font-size="13" fill="#d9e9e5" font-weight="600">导出音频</text>
     </g>
     <g id="chapter-switcher">
       <rect x="16" y="126" width="358" height="166" rx="14" fill="url(#as-rail)" stroke="#45605f"/>
@@ -438,23 +437,24 @@
       <text x="74" y="151" font-size="12" fill="#b0c4c3" font-weight="480">章节目录</text>
       <g id="edit-structure" role="button" aria-label="调整分章">
         <title>调整分章</title>
-        <path d="m14 5 5 5M5 19l1.5-5L16 4.5a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L10 17.5z" transform="translate(286 140) scale(.68)" fill="none" stroke="#9be0be" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="305" y="151" font-size="13" fill="#9be0be" font-weight="580">调整分章</text>
+        <rect x="270.25" y="133" width="88.75" height="28" rx="14" fill="#30564b"/>
+        <path d="m14 5 5 5M5 19l1.5-5L16 4.5a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L10 17.5z" transform="translate(279.5 139) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="299.5" y="151.5" font-size="12" fill="#a8e7c8" font-weight="600">调整分章</text>
       </g>
       <text x="74" y="177" font-size="16" fill="#ecf5f2" font-weight="560">第三章 · 海图上的空白</text>
-      <g transform="translate(336 152) scale(0.75)">
+      <g transform="translate(336 159) scale(0.75)">
         <path d="M6 9l6 6 6-6" stroke="#9ab4b4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
       <g id="export-book-audio" role="button" aria-label="打包导出音频">
-        <rect x="31" y="197" width="328" height="36" fill="#30564b" rx="8"/>
-        <path d="M4 8l8-4 8 4v9l-8 4-8-4z M4 8l8 4 8-4 M12 12v9 M8 6l8 4" fill="none" stroke="#9be0be" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(142 207) scale(.67)"/>
-        <text x="164" y="220" font-size="14" fill="#9be0be" font-weight="600" text-anchor="start">打包导出音频</text>
+        <rect x="31" y="197" width="328" height="36" rx="18" fill="#30564b"/>
+        <path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4m-8 4v9M8 6l8 4" transform="translate(142 206.5) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="162.25" y="220.25" font-size="14" fill="#a8e7c8" font-weight="600">打包导出音频</text>
       </g>
-      <g id="download-book-source" role="button" aria-label="下载原稿">
-        <rect x="31" y="240" width="328" height="36" fill="#20363a" rx="8" stroke="#45605f"/>
-        <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4 M12 4v12 M8 12l4 4 4-4" fill="none" stroke="#d4e4e0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(156 250) scale(.67)"/>
-        <text x="178" y="263" font-size="14" fill="#d4e4e0" font-weight="600" text-anchor="start">下载原稿</text>
-      </g>
+      <a href="#batch-generate-dialog" xlink:href="#batch-generate-dialog" id="batch-generate" aria-label="批量生成" aria-haspopup="dialog">
+        <rect x="31" y="240" width="328" height="36" rx="18" fill="#93d9b6"/>
+        <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" transform="translate(156 250) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="176.25" y="263.25" font-size="14" fill="#122f28" font-weight="600">批量生成</text>
+      </a>
     </g>
     <g id="segment-editor" transform="translate(0 97)">
       <rect x="16" y="209" width="358" height="380" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
@@ -494,22 +494,26 @@
       <text x="43" y="466" font-size="16" fill="#ecf5f2" font-weight="420">那天也是退潮，风把灯塔旁的旗子吹向</text>
       <text x="43" y="488" font-size="16" fill="#ecf5f2" font-weight="420">了内陆。</text>
       <text x="346" y="499" font-size="11" fill="#9ab4b4" font-weight="450" text-anchor="end">78 字</text>
-      <rect x="32" y="535" width="34" height="34" rx="8" fill="#253d41" stroke="#45605f"/>
-      <g transform="translate(40 543) scale(0.75)">
-        <path d="M15 5l-7 7 7 7" stroke="#b0c4c3" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="segment-actions">
+        <g id="previous-span" role="button" aria-label="上一段">
+          <rect x="32" y="534" width="84" height="36" rx="18" fill="#344c50"/>
+          <path d="m15 5-7 7 7 7" transform="translate(43.75 544) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="60.75" y="557" font-size="13" fill="#d9e9e5" font-weight="600">上一段</text>
+        </g>
+        <g id="next-span" role="button" aria-label="下一段">
+          <rect x="123" y="534" width="84" height="36" rx="18" fill="#344c50"/>
+          <path d="m9 5 7 7-7 7" transform="translate(134.25 544) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="151.75" y="557" font-size="13" fill="#d9e9e5" font-weight="600">下一段</text>
+        </g>
+        <g id="redo-span" role="button" aria-label="重做选段">
+          <rect x="258.75" y="534" width="99.25" height="36" rx="18" fill="#30564b"/>
+          <path d="M19.5 9A8 8 0 0 0 5.7 6L3 9M3 4v5h5M4.5 15A8 8 0 0 0 18.3 18l2.7-3M21 20v-5h-5" transform="translate(271.25 544) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="292.25" y="557" font-size="13" fill="#a8e7c8" font-weight="600">重做选段</text>
+        </g>
       </g>
-      <rect x="75" y="535" width="34" height="34" rx="8" fill="#253d41" stroke="#45605f"/>
-      <g transform="translate(83 543) scale(0.75)">
-        <path d="M9 5l7 7-7 7" stroke="#b0c4c3" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <rect x="215" y="534" width="143" height="36" rx="8" fill="#30564b"/>
-      <g transform="translate(236 544) scale(0.67)">
-        <path d="M19.5 9A8 8 0 0 0 5.7 6L3 9 M3 4v5h5 M4.5 15A8 8 0 0 0 18.3 18l2.7-3 M21 20v-5h-5" stroke="#9be0be" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <text x="259" y="556.68" font-size="13" fill="#9be0be" font-weight="550">重新合成此段</text>
     </g>
     <g id="segment-player" transform="translate(0 97)">
-      <rect x="16" y="604" width="358" height="164" rx="14" fill="url(#as-resume)" stroke="#45605f"/>
+      <rect x="16" y="604" width="358" height="207" rx="14" fill="url(#as-resume)" stroke="#45605f"/>
       <rect x="32" y="620" width="28" height="28" rx="8" fill="#294b41"/>
       <g transform="translate(38.16 626.16) scale(0.65)">
         <path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2 M3.5 12.5h3v7h-2c-1 0-1.5-.7-1.5-1.8v-3.5c0-1 .1-1.5.5-1.7z M20.5 12.5h-3v7h2c1 0 1.5-.7 1.5-1.8v-3.5c0-1-.1-1.5-.5-1.7z" stroke="#addfc7" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -528,9 +532,21 @@
       <circle cx="175.58" cy="690" r="2.6" fill="#9be0be"/>
       <text x="86" y="748" font-size="11" fill="#9ab4b4" font-weight="450" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">00:00</text>
       <text x="356" y="748" font-size="11" fill="#9ab4b4" font-weight="450" text-anchor="end" font-family="'Ubuntu Sans Mono', 'Noto Sans SC', Consolas, monospace">00:24</text>
+      <g id="playback-actions">
+        <g id="preview-span" role="button" aria-label="试听选段">
+          <rect x="32" y="761" width="136.75" height="36" rx="18" fill="#30564b"/>
+          <path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2m-17-1.5h3v7h-2c-1 0-1.5-.7-1.5-1.8zm17 0h-3v7h2c1 0 1.5-.7 1.5-1.8z" transform="translate(63.25 771.25) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="84.25" y="784" font-size="13" fill="#a8e7c8" font-weight="600">试听选段</text>
+        </g>
+        <g id="play-chapter" role="button" aria-label="播放本章">
+          <rect x="178.75" y="761" width="131.25" height="36" rx="18" fill="#344c50"/>
+          <path d="M9 5.5v13l10-6.5z" transform="translate(206 771) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="225.75" y="784" font-size="13" fill="#d9e9e5" font-weight="600">播放本章</text>
+        </g>
+      </g>
     </g>
-    <g id="voice-settings" transform="translate(0 97)">
-      <rect x="16" y="783" width="358" height="379" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
+    <g id="voice-settings" transform="translate(0 140)">
+      <rect x="16" y="783" width="358" height="427" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
       <rect x="32" y="799" width="28" height="28" rx="8" fill="#30564b"/>
       <g transform="translate(38.16 805.16) scale(0.65)">
         <path d="M4 6h7 M15 6h5 M4 12h2 M10 12h10 M4 18h10 M18 18h2 M11 4v4 M7 10v4 M15 16v4" stroke="#9be0be" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -559,12 +575,27 @@
       <rect x="32" y="1021" width="326" height="39" rx="7" fill="#253d41" stroke="#45605f"/>
       <text x="45" y="1045.54" font-size="14" fill="#d4e4e0" font-weight="450">自然叙述，句末留短停顿。</text>
       <path d="M32 1082L358 1082" stroke="#384e50" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="32" y="1129" font-size="13" fill="#b0c4c3" font-weight="400">2 个片段待生成</text>
-      <rect x="226" y="1101" width="132" height="40" rx="20" fill="#93d9b6"/>
-      <g transform="translate(252.5 1113) scale(0.67)">
-        <path d="M3 10v4 M7.5 6v12 M12 2.5v19 M16.5 6v12 M21 10v4" stroke="#122f28" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="narration-actions">
+        <g id="save-chapter-voice" role="button" aria-label="设为本章">
+          <rect x="32" y="1095" width="86.25" height="36" rx="18" fill="#30564b"/>
+          <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h5" transform="translate(40 1105) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="59.25" y="1117.75" font-size="12" fill="#a8e7c8" font-weight="600">设为本章</text>
+        </g>
+        <g id="save-book-voice" role="button" aria-label="设为全书默认">
+          <rect x="124.25" y="1095" width="114.5" height="36" rx="18" fill="#30564b"/>
+          <path d="M3 5c3.7-.9 6.6-.4 9 2 2.4-2.4 5.3-2.9 9-2v14c-3.6-1-6.5-.4-9 2-2.5-2.4-5.4-3-9-2zM12 7v14" transform="translate(134.25 1104.25) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="155.5" y="1117.5" font-size="12" fill="#a8e7c8" font-weight="600">设为全书默认</text>
+        </g>
+        <g id="inherit-voice" role="button" aria-label="继承书籍设置">
+          <rect x="244.75" y="1095" width="113.25" height="36" rx="18" fill="#344c50"/>
+          <path d="M20 5v6a4 4 0 0 1-4 4H4m0 0 5-5m-5 5 5 5" transform="translate(254.25 1104.5) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="275" y="1117.5" font-size="12" fill="#d9e9e5" font-weight="600">继承书籍设置</text>
+        </g>
       </g>
-      <text x="275.5" y="1126.04" font-size="14" fill="#122f28" font-weight="550">生成本章</text>
+      <text x="32" y="1177" font-size="13" fill="#b0c4c3" font-weight="400">2 个片段待生成</text>
+      <rect x="226" y="1149" width="132" height="40" rx="20" fill="#93d9b6"/>
+      <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" transform="translate(253 1161) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="274.25" y="1174.25" font-size="14" fill="#122f28" font-weight="600">生成本章</text>
     </g>
   </g>
   <g id="delete-book-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-book-heading" aria-describedby="delete-book-description">
@@ -579,12 +610,36 @@
       <text x="36" y="437" font-size="14" fill="#b0c4c3">此操作无法撤销。</text>
     </g>
     <a href="#delete-book" xlink:href="#delete-book" aria-label="取消">
-      <rect x="185" y="460" width="64" height="40" rx="8" fill="#20363a" stroke="#7cafa3"/>
-      <text x="217" y="485" font-size="14" fill="#ecf5f2" font-weight="600" text-anchor="middle">取消</text>
+      <rect x="185" y="460" width="64.25" height="40" rx="20" fill="#344c50"/>
+      <path d="m6 6 12 12M18 6 6 18" transform="translate(192.25 472) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="211.25" y="485.25" font-size="14" fill="#d9e9e5" font-weight="600">取消</text>
     </a>
     <g role="button" aria-label="确认删除">
-      <rect x="258" y="460" width="96" height="40" rx="20" fill="#a43a4e"/>
-      <text x="306" y="485" font-size="14" fill="#ffffff" font-weight="600" text-anchor="middle">确认删除</text>
+      <rect x="258.25" y="460" width="95.75" height="40" rx="20" fill="#ffb7bf"/>
+      <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(267 472) scale(.67)" fill="none" stroke="#3e1820" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="287.5" y="485.25" font-size="14" fill="#3e1820" font-weight="600">确认删除</text>
+    </g>
+  </g>
+  <g id="batch-generate-dialog" role="dialog" aria-modal="true" aria-labelledby="batch-generate-heading" aria-describedby="batch-generate-description">
+    <rect width="100%" height="100%" fill="#081b1d" opacity=".59"/>
+    <rect x="14" y="322" width="362" height="200" rx="19" fill="#233b3e" stroke="#45605f" filter="url(#as-overlay-shadow)"/>
+    <text id="batch-generate-heading" x="36" y="359" font-size="20" fill="#ecf5f2" font-weight="650">批量生成章节？</text>
+    <g id="batch-generate-description">
+      <text y="391" font-size="14" fill="#ecf5f2">
+        <tspan x="36">将按顺序为「潮汐来信」中尚未完成的章节</tspan>
+        <tspan x="36" dy="22">创建任务。</tspan>
+      </text>
+      <text x="36" y="437" font-size="14" fill="#b0c4c3">使用已保存的正文和朗读设置。合成可能计费。</text>
+    </g>
+    <a href="#batch-generate" xlink:href="#batch-generate" aria-label="取消">
+      <rect x="185" y="460" width="64.25" height="40" rx="20" fill="#344c50"/>
+      <path d="m6 6 12 12M18 6 6 18" transform="translate(191.75 472) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="211.75" y="485.25" font-size="14" fill="#d9e9e5" font-weight="600">取消</text>
+    </a>
+    <g role="button" aria-label="确认生成">
+      <rect x="258.25" y="460" width="95.75" height="40" rx="20" fill="#93d9b6"/>
+      <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" transform="translate(266.5 472) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="288" y="485.25" font-size="14" fill="#122f28" font-weight="600">确认生成</text>
     </g>
   </g>
 </svg>

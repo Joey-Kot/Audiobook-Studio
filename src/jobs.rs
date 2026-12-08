@@ -15,6 +15,8 @@ const UNKNOWN_RESULT: &str = "有片段的厂商结果未知，请先在原任�
 const OTHER_UNKNOWN_SEGMENT: &str = "EXISTS(SELECT 1 FROM segments submitted
     WHERE submitted.cache_key = waiting.cache_key AND submitted.job != waiting.job
         AND submitted.state = 'unknown')";
+const RESUMABLE_SUBMISSION: &str = "s.checkpoint IS NOT NULL
+    AND s.state IN ('queued', 'failed')";
 
 #[derive(Serialize)]
 pub struct Span {
@@ -193,15 +195,16 @@ pub fn chapter_job(studio: &Studio, chapter: &Chapter) -> Result<Option<Job>> {
     let db = studio.db.lock().unwrap();
     let job_id = db
         .query_row(
-            "WITH candidates AS (
+            &format!("WITH candidates AS (
                 SELECT j.id, j.revision, j.rowid,
                     EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id
                         AND (s.state = 'running' OR (j.stopped = 0 AND s.state = 'queued'))) AS active,
-                    EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id AND s.state = 'unknown') AS uncertain
+                    EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id AND s.state = 'unknown') AS uncertain,
+                    EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id AND {RESUMABLE_SUBMISSION}) AS resumable
                 FROM jobs j WHERE j.chapter = ?1
             )
-            SELECT id FROM candidates WHERE revision = ?2 OR active OR uncertain
-            ORDER BY active DESC, uncertain DESC, rowid DESC LIMIT 1",
+            SELECT id FROM candidates WHERE revision = ?2 OR active OR uncertain OR resumable
+            ORDER BY active DESC, uncertain DESC, resumable DESC, rowid DESC LIMIT 1"),
             params![chapter.id.to_string(), chapter.revision.to_string()],
             |row| row.get::<_, String>(0),
         )
@@ -228,19 +231,62 @@ pub fn enqueue(
             "分段已变化，请重新加载片段"
         );
     }
-    let job_id = Uuid::new_v4();
-    let mut spans = Vec::new();
-    for (idx, span) in plan.ranges.iter().enumerate() {
-        if index.is_some_and(|index| index != idx) {
-            continue;
+    let job = PreparedJob::new(studio, plan, index, force)?;
+    let id = studio.transaction(|db| job.insert(db))?;
+    studio.notify();
+    load(studio, id)
+}
+
+struct PendingSegment {
+    index: usize,
+    range: Range<usize>,
+    key: String,
+    cached: Option<Audio>,
+    silent: bool,
+}
+
+struct PreparedJob {
+    plan: Plan,
+    segments: Vec<PendingSegment>,
+    whole: bool,
+}
+
+impl PreparedJob {
+    fn new(studio: &Studio, plan: Plan, index: Option<usize>, force: bool) -> Result<Self> {
+        let mut segments = Vec::new();
+        for (position, range) in plan.ranges.iter().enumerate() {
+            if index.is_some_and(|index| index != position) {
+                continue;
+            }
+            let key = plan.key(range)?;
+            let silent = plan.text[range.clone()].trim().is_empty();
+            let cached = if force || silent {
+                None
+            } else {
+                studio.cached(&key)?
+            };
+            segments.push(PendingSegment {
+                index: position,
+                range: range.clone(),
+                key,
+                cached,
+                silent,
+            });
         }
-        let key = plan.key(span)?;
-        let cached = if force { None } else { studio.cached(&key)? };
-        let silent = plan.text[span.clone()].trim().is_empty();
-        spans.push((idx, span, key, cached, silent));
+        ensure!(!segments.is_empty(), "当前章节没有可生成的片段");
+        Ok(Self {
+            plan,
+            segments,
+            whole: index.is_none(),
+        })
     }
-    ensure!(!spans.is_empty(), "当前章节没有可生成的片段");
-    studio.transaction(|db| {
+
+    fn insert(self, db: &Connection) -> Result<Uuid> {
+        let Self {
+            plan,
+            segments,
+            whole,
+        } = self;
         let current: bool = db.query_row(
             "SELECT EXISTS (SELECT 1 FROM chapters WHERE id = ?1 AND revision = ?2 AND archived = 0)",
             params![plan.chapter.id.to_string(), plan.chapter.revision.to_string()],
@@ -253,36 +299,152 @@ pub fn enqueue(
             |row| row.get(0),
         )?;
         ensure!(engine_exists, "语音引擎已删除，请重新选择");
-        let active: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM jobs j JOIN segments s ON j.id = s.job
-            WHERE j.chapter = ?1 AND (s.state = 'running' OR (j.stopped = 0 AND s.state = 'queued')))",
-            [plan.chapter.id.to_string()], |row| row.get(0))?;
-        ensure!(!active, "当前章节已有任务执行或等待中");
-        let concurrency = if plan.engine.openai.is_some() {
-            u32::MAX
-        } else {
-            u32::from(plan.engine.provider.concurrency)
-        };
+        ensure!(
+            !chapter_active(db, plan.chapter.id)?,
+            "当前章节已有任务执行或等待中"
+        );
+        let concurrency = plan.engine.provider.concurrency.unwrap_or(u32::MAX);
+        let job_id = Uuid::new_v4();
+        let job = job_id.to_string();
         db.execute("INSERT INTO jobs (id, book, chapter, revision, engine, version, concurrency, options, whole)
             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)", params![
-            job_id.to_string(), plan.chapter.book.to_string(), plan.chapter.id.to_string(),
+            job, plan.chapter.book.to_string(), plan.chapter.id.to_string(),
             plan.chapter.revision.to_string(), plan.engine.id.to_string(), plan.engine.version.to_string(),
-            concurrency, store::encode(&plan.options)?, index.is_none()])?;
-        for (idx, span, key, cached, silent) in spans {
+            concurrency, store::encode(&plan.options)?, whole])?;
+        for PendingSegment {
+            index,
+            range,
+            key,
+            cached,
+            silent,
+        } in segments
+        {
             if cached.is_none() && !silent {
-                let unknown: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM segments WHERE cache_key = ?1
-                    AND state = 'unknown')", [&key], |row| row.get(0))?;
+                let unknown: bool = db.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM segments WHERE cache_key = ?1
+                    AND state = 'unknown')",
+                    [&key],
+                    |row| row.get(0),
+                )?;
                 ensure!(!unknown, "{UNKNOWN_RESULT}");
             }
-            let state = if silent { "skipped" } else if cached.is_some() { "done" } else { "queued" };
+            let state = if silent {
+                "skipped"
+            } else if cached.is_some() {
+                "done"
+            } else {
+                "queued"
+            };
             db.execute("INSERT INTO segments (job, idx, start, end, segment, attempt, cache_key, state, audio)
-                VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)", params![job_id.to_string(),
-                idx, span.start, span.end, location_id(&key)?,
+                VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)", params![job,
+                index, range.start, range.end, location_id(&key)?,
                 Uuid::new_v4().to_string(), key, state, cached.map(|audio| audio.id.to_string())])?;
         }
-        Ok(())
-    })?;
-    studio.notify();
-    load(studio, job_id)
+        Ok(job_id)
+    }
+}
+
+fn chapter_active(db: &Connection, chapter: Uuid) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM jobs j JOIN segments s ON j.id = s.job
+            WHERE j.chapter = ?1 AND (s.state = 'running' OR (j.stopped = 0 AND s.state = 'queued')))",
+        [chapter.to_string()],
+        |row| row.get(0),
+    )?)
+}
+
+#[derive(Default, Serialize)]
+pub struct BatchResult {
+    submitted: usize,
+    complete: usize,
+    active: usize,
+    issues: Vec<BatchIssue>,
+}
+
+#[derive(Serialize)]
+struct BatchIssue {
+    chapter: Uuid,
+    title: String,
+    error: String,
+}
+
+enum BatchSkip {
+    Complete,
+    Active,
+}
+
+fn batch_skip(db: &Connection, chapter: &Chapter) -> Result<Option<BatchSkip>> {
+    let (complete, unknown, resumable, stopped): (bool, bool, bool, bool) = db.query_row(
+        &format!("SELECT {},
+            EXISTS(SELECT 1 FROM jobs j JOIN segments s ON s.job = j.id
+                WHERE j.chapter = c.id AND s.state = 'unknown'),
+            EXISTS(SELECT 1 FROM jobs j JOIN segments s ON s.job = j.id
+                WHERE j.chapter = c.id AND {RESUMABLE_SUBMISSION}),
+            EXISTS(SELECT 1 FROM jobs j JOIN segments s ON s.job = j.id
+                WHERE j.chapter = c.id AND j.stopped != 0
+                    AND j.rowid = (SELECT MAX(rowid) FROM jobs WHERE chapter = c.id AND revision = c.revision)
+                    AND s.state IN ('queued', 'failed', 'blocked'))
+            FROM chapters c WHERE c.id = ?1 AND c.revision = ?2 AND c.archived = 0",
+            books::CHAPTER_COMPLETE),
+        params![chapter.id.to_string(), chapter.revision.to_string()],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+    ).optional()?.context("正文已修改，请重新加载片段")?;
+    if complete {
+        return Ok(Some(BatchSkip::Complete));
+    }
+    if chapter_active(db, chapter.id)? {
+        return Ok(Some(BatchSkip::Active));
+    }
+    ensure!(!unknown, "{UNKNOWN_RESULT}");
+    ensure!(!resumable, "本章有已提交的厂商任务，请继续原任务");
+    ensure!(!stopped, "当前章节有已停止的任务，请在本章继续任务");
+    Ok(None)
+}
+
+fn enqueue_book_chapter(
+    studio: &Studio,
+    chapter: &Chapter,
+    defaults: &Voice,
+) -> Result<Option<BatchSkip>> {
+    if let Some(skip) = batch_skip(&studio.db.lock().unwrap(), chapter)? {
+        return Ok(Some(skip));
+    }
+    let (engine, supplied) = studio
+        .chapter_voice_with_defaults(chapter, defaults, None)?
+        .context("请先选择一个语音引擎")?;
+    let options = engine.provider.options(&supplied)?;
+    let plan = Plan::build(studio, chapter.clone(), engine, options)?;
+    let job = PreparedJob::new(studio, plan, None, false)?;
+    studio.transaction(|db| {
+        // Generation, editing and dispatch can change the chapter while its plan is prepared.
+        if let Some(skip) = batch_skip(db, chapter)? {
+            return Ok(Some(skip));
+        }
+        job.insert(db)?;
+        Ok(None)
+    })
+}
+
+pub fn enqueue_book(studio: &Studio, id: Uuid) -> Result<BatchResult> {
+    // Keep the chapter order and saved overrides from this snapshot. Each job is validated at insert.
+    let book = studio.book(id)?;
+    let mut result = BatchResult::default();
+    for chapter in &book.chapters {
+        match enqueue_book_chapter(studio, chapter, &book.voice) {
+            Ok(None) => {
+                result.submitted += 1;
+                studio.notify();
+            }
+            Ok(Some(BatchSkip::Complete)) => result.complete += 1,
+            Ok(Some(BatchSkip::Active)) => result.active += 1,
+            Err(error) => result.issues.push(BatchIssue {
+                chapter: chapter.id,
+                title: chapter.title.clone(),
+                error: wire::diagnostic(&format!("{error:#}"), 400),
+            }),
+        }
+    }
+    Ok(result)
 }
 
 fn location_id(key: &str) -> Result<String> {

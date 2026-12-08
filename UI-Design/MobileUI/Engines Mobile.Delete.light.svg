@@ -139,9 +139,10 @@
         <g id="profiles">
           <rect x="16" y="126" width="358" height="126" rx="14" fill="url(#as-surface)" stroke="#c0d1cf"/>
           <text x="32" y="156" font-size="15" fill="#1a3135" font-weight="570">已保存的引擎</text>
-          <rect x="325" y="137" width="30" height="30" rx="8" fill="#f3f8f6" stroke="#c0d1cf"/>
-          <g transform="translate(331 143) scale(0.75)">
-            <path d="M12 5v14 M5 12h14" stroke="#465e63" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="new-engine" role="button" aria-label="新建">
+            <rect x="291.25" y="137" width="66.75" height="32" rx="16" fill="#d9eee4"/>
+            <path d="M12 5v14M5 12h14" transform="translate(300.5 145) scale(.67)" fill="none" stroke="#205f50" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+            <text x="320.5" y="158" font-size="13" fill="#205f50" font-weight="600">新建</text>
           </g>
           <rect x="32" y="180" width="326" height="51" rx="7" fill="#dfefe7" stroke="#7ca498"/>
           <g transform="translate(46 198) scale(0.67)">
@@ -162,8 +163,9 @@
           </g>
           <text x="69" y="304" font-size="16" fill="#1a3135" font-weight="590">连接设置</text>
           <a href="Engines%20Mobile.Delete.light.svg" xlink:href="Engines%20Mobile.Delete.light.svg" aria-label="删除引擎" id="delete-engine" tabindex="-1">
-            <rect x="266" y="280" width="92" height="38" rx="8" fill="#ffffff" stroke="#9f3549"/>
-            <text x="312.0" y="304.0" font-size="14" fill="#9f3549" font-weight="600" text-anchor="middle">删除引擎</text>
+            <rect x="256" y="280" width="102" height="38" rx="19" fill="#f8dce3"/>
+            <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(268 291) scale(.67)" fill="none" stroke="#923246" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+            <text x="288.5" y="304.25" font-size="14" fill="#923246" font-weight="600">删除引擎</text>
           </a>
           <text x="32" y="349" font-size="14" fill="#465e63" font-weight="520">配置名称</text>
           <rect x="32" y="361" width="326" height="37" rx="7" fill="#f3f8f6" stroke="#c0d1cf"/>
@@ -199,8 +201,9 @@
           <g transform="translate(167 770) scale(0.67)">
             <path d="M6 9l6 6 6-6" stroke="#526d72" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
-          <rect x="233" y="758" width="125" height="38" rx="19" fill="#256d57"/>
-          <text x="295.5" y="782.04" font-size="14" fill="#ffffff" font-weight="550" text-anchor="middle">保存配置</text>
+          <rect x="256.75" y="758" width="101.25" height="38" rx="19" fill="#256d57"/>
+          <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(268.25 769.25) scale(.67)" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="288.75" y="782.25" font-size="14" fill="#ffffff" font-weight="600">保存配置</text>
         </g>
         <g id="engine-preview">
           <rect x="16" y="832" width="358" height="252" rx="14" fill="url(#as-surface)" stroke="#c0d1cf"/>
@@ -212,11 +215,9 @@
           <rect x="32" y="894" width="326" height="67" rx="7" fill="#f3f8f6" stroke="#c0d1cf"/>
           <text x="44" y="921" font-size="15" fill="#1a3135" font-weight="400">退潮了。灯塔脚下，最后一班渡船</text>
           <text x="44" y="945" font-size="15" fill="#1a3135" font-weight="400">正缓缓离开码头。</text>
-          <rect x="32" y="978" width="112" height="34" rx="8" fill="#dfefe7"/>
-          <g transform="translate(50.5 987) scale(0.67)">
-            <path d="M3 10v4 M7.5 6v12 M12 2.5v19 M16.5 6v12 M21 10v4" stroke="#216450" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <text x="73.5" y="999.68" font-size="13" fill="#216450" font-weight="550">合成试听</text>
+          <rect x="32" y="978" width="95" height="34" rx="17" fill="#d9eee4"/>
+          <path d="M3 10v4m4.5-7.5v11m4.5-15v19m4.5-15v11m4.5-7.5v4" transform="translate(42.5 987) scale(.67)" fill="none" stroke="#205f50" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="63.75" y="1000" font-size="13" fill="#205f50" font-weight="600">生成试听</text>
           <text x="358" y="1000" font-size="13" fill="#465e63" font-weight="500" text-anchor="end">MP3  ·  00:06</text>
           <circle cx="47.5" cy="1046.5" r="15.5" fill="#256d57"/>
           <g transform="translate(40.99 1039.99) scale(0.54)">
@@ -240,12 +241,14 @@
     <text x="36.0" y="417" font-size="14" fill="#465e63">使用此引擎的书稿和章节将恢复继承设置。</text>
     <text x="36.0" y="442" font-size="14" fill="#465e63">删除后将清除默认语音引擎。</text>
     <a href="Engines%20Mobile.light.svg" xlink:href="Engines%20Mobile.light.svg" aria-label="取消">
-      <rect x="185.0" y="487.0" width="64" height="40" rx="8" fill="#ffffff" stroke="#7ca498"/>
-      <text x="217.0" y="512.0" font-size="14" fill="#1a3135" font-weight="600" text-anchor="middle">取消</text>
+      <rect x="185" y="487" width="64.25" height="40" rx="20" fill="#e5eeeb"/>
+      <path d="m6 6 12 12M18 6 6 18" transform="translate(192.25 499) scale(.67)" fill="none" stroke="#304b4f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="211.25" y="512.25" font-size="14" fill="#304b4f" font-weight="600">取消</text>
     </a>
     <g role="button" aria-label="确认删除">
-      <rect x="258.0" y="487.0" width="96" height="40" rx="8" fill="#9f3549" stroke="#9f3549"/>
-      <text x="306.0" y="512.0" font-size="14" fill="#ffffff" font-weight="600" text-anchor="middle">确认删除</text>
+      <rect x="258.25" y="487" width="95.75" height="40" rx="20" fill="#a43a4e"/>
+      <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(267 499) scale(.67)" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="287.5" y="512.25" font-size="14" fill="#ffffff" font-weight="600">确认删除</text>
     </g>
   </g>
 </svg>

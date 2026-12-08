@@ -97,7 +97,7 @@ impl Studio {
         }
         let directory_lock = DirectoryLock(directory_lock);
         let database = root.join("studio.sqlite3");
-        let db = Connection::open(&database)?;
+        let mut db = Connection::open(&database)?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -113,7 +113,7 @@ impl Studio {
         )?;
         let version: i64 = db.pragma_query_value(None, "user_version", |row| row.get(0))?;
         ensure!(
-            version <= 3,
+            version <= 4,
             "This data directory was created by a newer version of Audiobook Studio"
         );
         if version == 0 {
@@ -134,6 +134,40 @@ impl Studio {
                 PRAGMA user_version = 3;
                 COMMIT;",
             )?;
+        }
+        if version < 4 {
+            // Earlier versions stored an omitted provider limit as 1, including in queued jobs.
+            let transaction = db.transaction()?;
+            let changed_drafts: Vec<String> = {
+                let mut statement = transaction.prepare(
+                    "SELECT id FROM drafts WHERE json_extract(doc, '$.provider.concurrency') = 1
+                        OR json_extract(doc, '$.tested.provider.concurrency') = 1",
+                )?;
+                statement
+                    .query_map([], |row| row.get(0))?
+                    .collect::<rusqlite::Result<_>>()?
+            };
+            transaction.execute_batch(
+                "UPDATE versions SET doc = json_remove(doc, '$.provider.concurrency')
+                    WHERE json_extract(doc, '$.provider.concurrency') = 1;
+                UPDATE drafts SET doc = json_remove(doc, '$.provider.concurrency')
+                    WHERE json_extract(doc, '$.provider.concurrency') = 1;
+                UPDATE drafts SET doc = json_remove(doc, '$.tested.provider.concurrency')
+                    WHERE json_extract(doc, '$.tested.provider.concurrency') = 1;",
+            )?;
+            // An editor open during the upgrade must reload before submitting old draft JSON.
+            for id in changed_drafts {
+                transaction.execute(
+                    "UPDATE drafts SET revision = ?1, doc = json_set(doc, '$.revision', ?1) WHERE id = ?2",
+                    params![Uuid::new_v4().to_string(), id],
+                )?;
+            }
+            transaction.execute(
+                "UPDATE jobs SET concurrency = ?1 WHERE concurrency = 1",
+                [u32::MAX],
+            )?;
+            transaction.pragma_update(None, "user_version", 4)?;
+            transaction.commit()?;
         }
         let file = root.join("settings.json");
         let settings = match std::fs::read(&file) {

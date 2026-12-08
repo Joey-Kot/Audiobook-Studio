@@ -415,10 +415,10 @@
       <text x="62" y="134" fill="#ecf5f2" font-size="44" font-weight="650" letter-spacing="1">书库</text>
       <a href="Import%20Book.dark.svg" aria-label="导入书稿" xlink:href="Import%20Book.dark.svg">
         <rect x="1546" y="95" width="144" height="42" fill="#93d9b6" rx="21" fill-opacity="1"/>
-        <g transform="translate(1576 107.5) scale(0.7083333333333334)" aria-hidden="true">
+        <g transform="translate(1576.25 107.5) scale(0.7083333333333334)" aria-hidden="true">
           <path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="#122f28" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <text x="1600" y="121.4" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">导入书稿</text>
+        <text x="1598" y="121.75" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">导入书稿</text>
       </a>
     </g>
     <g id="book-shelf" role="group" aria-label="全部书稿">
@@ -493,10 +493,10 @@
       <rect x="1292" y="388" width="227.17" height="5" fill="#93d9b6" rx="2.5"/>
       <a href="Studio.dark.svg" aria-label="打开制作台" xlink:href="Studio.dark.svg">
         <rect x="1292" y="425" width="151" height="37" fill="#93d9b6" rx="18.5" fill-opacity="1"/>
-        <g transform="translate(1318 435) scale(0.7083333333333334)" aria-hidden="true">
+        <g transform="translate(1318.5 435) scale(0.7083333333333334)" aria-hidden="true">
           <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="#122f28" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <text x="1342" y="448.9" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">打开制作台</text>
+        <text x="1340" y="449.25" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">打开制作台</text>
       </a>
     </g>
     <g id="last-preview" aria-label="最近试听">

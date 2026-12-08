@@ -18,6 +18,14 @@ const iconPaths = {
   arrow: "M4 12h15m-6-6 6 6-6 6",
   left: "m15 5-7 7 7 7",
   right: "m9 5 7 7-7 7",
+  up: "m5 15 7-7 7 7",
+  down: "m5 9 7 7 7-7",
+  plus: "M12 5v14M5 12h14",
+  check: "m4.5 12 4.6 4.6L19.5 6.5",
+  close: "m6 6 12 12M18 6 6 18",
+  inherit: "M20 5v6a4 4 0 0 1-4 4H4m0 0 5-5m-5 5 5 5",
+  refresh: "M19.5 9A8 8 0 0 0 5.7 6L3 9M3 4v5h5M4.5 15A8 8 0 0 0 18.3 18l2.7-3M21 20v-5h-5",
+  link: "m9 8 2.5-2.5a4.2 4.2 0 0 1 6 6L15 14m-6-4-2.5 2.5a4.2 4.2 0 1 0 6 6L15 16m-6.5-.5 7-7",
   book: "M3 5c3.7-.9 6.6-.4 9 2 2.4-2.4 5.3-2.9 9-2v14c-3.6-1-6.5-.4-9 2-2.5-2.4-5.4-3-9-2zM12 7v14",
   headphones: "M3.5 14v-2a8.5 8.5 0 0 1 17 0v2m-17-1.5h3v7h-2c-1 0-1.5-.7-1.5-1.8zm17 0h-3v7h2c1 0 1.5-.7 1.5-1.8z",
   pencil: "m14 5 5 5M5 19l1.5-5L16 4.5a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4L10 17.5z",
@@ -26,6 +34,7 @@ const iconPaths = {
   package: "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4m-8 4v9M8 6l8 4",
   play: "M9 5.5v13l10-6.5z",
   pause: "M8 5v14m8-14v14",
+  stop: "M6 6h12v12H6z",
   file: "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h5",
   sparkle: "M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4-2.4 6.1-2.4-6.1-6.1-2.4 6.1-2.4zM20 17v4m-2-2h4",
 };
@@ -47,6 +56,7 @@ const messageAttrs = (source, values) => `data-i18n="${attr(source)}"${
   values ? ` data-i18n-params="${attr(JSON.stringify(values))}"` : ""}`;
 const message = (source, values) => `<span ${messageAttrs(source, values)}></span>`;
 const icon = name => `<svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="${iconPaths[name]}"/></svg>`;
+const actionLabel = (name, label) => `${icon(name)}${message(label)}`;
 const panelHeading = (name, label) => `<h2 class="panel-heading"><span class="section-icon">${icon(name)}</span><span class="truncate" data-i18n>${label}</span></h2>`;
 
 function hideOverflowTooltip() {
@@ -415,10 +425,19 @@ function enhanceSelects(scope) {
     function place() {
       const { top, bottom, left, width } = trigger.getBoundingClientRect();
       const viewport = document.documentElement;
-      if (!width || bottom <= 0 || top >= viewport.clientHeight) return close();
+      if (!width) return close();
+      let visibleTop = Math.max(0, top);
+      let visibleBottom = Math.min(viewport.clientHeight, bottom);
+      for (let ancestor = trigger.parentElement; ancestor && ancestor !== viewport; ancestor = ancestor.parentElement) {
+        if (getComputedStyle(ancestor).overflowY === "visible") continue;
+        const clipTop = ancestor.getBoundingClientRect().top + ancestor.clientTop;
+        visibleTop = Math.max(visibleTop, clipTop);
+        visibleBottom = Math.min(visibleBottom, clipTop + ancestor.clientHeight);
+      }
+      if (visibleBottom <= visibleTop) return close();
       const gutter = 8, gap = 7;
-      const below = viewport.clientHeight - bottom - gap - gutter;
-      const above = top - gap - gutter;
+      const below = viewport.clientHeight - visibleBottom - gap - gutter;
+      const above = visibleTop - gap - gutter;
       const menuWidth = Math.min(Math.max(width, Number(select.dataset.menuWidth) || 0), viewport.clientWidth - 2 * gutter);
       menu.style.width = `${menuWidth}px`;
       menu.style.left = `${Math.max(gutter, Math.min(left, viewport.clientWidth - menuWidth - gutter))}px`;
@@ -426,10 +445,10 @@ function enhanceSelects(scope) {
       const flip = below < naturalHeight && above > below;
       const height = Math.min(naturalHeight, Math.max(0, flip ? above : below));
       menu.style.maxHeight = `${height}px`;
-      menu.style.top = `${flip ? top - gap - height : bottom + gap}px`;
+      menu.style.top = `${flip ? visibleTop - gap - height : visibleBottom + gap}px`;
     }
     function highlight(index) {
-      if (!choices.length) return;
+      if (!isOpen() || !choices.length) return;
       choices[highlighted]?.row.removeAttribute("data-active");
       highlighted = Math.max(0, Math.min(choices.length - 1, index));
       const row = choices[highlighted].row;
@@ -590,7 +609,7 @@ async function route() {
   } catch (error) {
     if (active()) {
       setPage(`<section class="panel empty"><h1 data-i18n>页面无法加载</h1><p class="error" ${errorAttrs(error)}></p>
-        <a class="button" href="#library" data-i18n>返回书库</a></section>`);
+        <a class="button action-button" href="#library">${actionLabel("book", "返回书库")}</a></section>`);
     }
   }
 }
@@ -610,7 +629,7 @@ async function showLibrary(active) {
   const books = await listBooks();
   if (!active()) return;
   const top = `<header class="page-heading library-heading"><h1 data-i18n>书库</h1>
-    <button class="primary" id="import-book">${icon("upload")}${message("导入书稿")}</button></header>`;
+    <button class="action-button primary" id="import-book">${actionLabel("upload", "导入书稿")}</button></header>`;
   if (!books.length) {
     setPage(`<div class="library-page">${top}<section class="panel empty"><span class="empty-icon">${icon("book")}</span>
       <h2 data-i18n>还没有书稿</h2><p class="muted" data-i18n>导入 TXT 或粘贴文字，开始制作第一本有声书。</p></section></div>`);
@@ -629,7 +648,7 @@ async function showLibrary(active) {
           <div class="stack compact"><h3 class="truncate">${safe(next.title)}</h3>${last ? `<p class="muted truncate">${safe(last.title)}</p>` : ""}
             <div class="book-progress"><small>${message("{done} / {total} 章已生成", { done: next.generated, total: next.chapters })}</small>
               <progress max="${next.chapters || 1}" value="${next.generated}" data-i18n-aria-label="全书进度"></progress></div>
-            <div><a class="button primary" href="#studio/${next.id}${last ? `/${last.id}` : ""}">${icon("arrow")}${message("打开制作台")}</a></div>
+            <div><a class="button action-button primary" href="#studio/${next.id}${last ? `/${last.id}` : ""}">${actionLabel("arrow", "打开制作台")}</a></div>
           </div></div></section>
         <section class="panel recent-preview"><h2 data-i18n>最近试听</h2>
           ${recent ? `<h3 class="truncate">${safe(recent.chapter.title)}</h3><p class="muted truncate">${safe(recent.bookTitle)} · ${message("片段 {index}", { index: recent.index + 1 })}</p>
@@ -812,7 +831,8 @@ async function showStudio(bookId, chapterId, active) {
   }
   if (!active()) return;
   if (!bookId) {
-    setPage('<header class="page-heading"><h1 data-i18n>制作台</h1></header><section class="panel empty"><h2 data-i18n>先选择一本书稿</h2><a class="button primary" href="#library" data-i18n>打开书库</a></section>');
+    setPage(`<header class="page-heading"><h1 data-i18n>制作台</h1></header><section class="panel empty"><h2 data-i18n>先选择一本书稿</h2>
+      <a class="button action-button primary" href="#library">${actionLabel("book", "打开书库")}</a></section>`);
     return;
   }
   const book = await api(`/api/books/${bookId}`);
@@ -820,6 +840,7 @@ async function showStudio(bookId, chapterId, active) {
   const chapter = book.chapters.find(item => item.id === chapterId) ?? book.chapters[0];
   const view = await api(`/api/chapters/${chapter.id}`);
   if (!active()) return;
+  const chapterScroll = state.lastBook === bookId ? $(".chapter-list")?.scrollTop ?? 0 : 0;
   state.engines = engines;
   state.lastBook = bookId;
   state.lastChapter[bookId] = chapter;
@@ -831,12 +852,12 @@ async function showStudio(bookId, chapterId, active) {
     <header class="studio-heading"><div class="studio-book">${cover(book, summary?.cover)}<h1 class="truncate">${safe(book.title)}</h1>
       <p class="muted" ${messageAttrs("{total} 章", { total: book.chapters.length })}></p></div>
       <div class="studio-actions">
-        <button type="button" class="danger" id="delete-book" aria-haspopup="dialog" data-i18n-aria-label="删除书籍">${icon("trash")}${message("删除书籍")}</button>
-        <button id="export-audio">${icon("download")}${message("导出音频")}</button></div></header>
-      <button class="primary" id="generate-chapter">${icon("wave")}${message("生成本章")}</button>
+        <button type="button" class="action-button danger" id="delete-book" aria-haspopup="dialog">${actionLabel("trash", "删除书籍")}</button>
+        <button class="action-button" id="export-audio">${actionLabel("download", "导出音频")}</button></div></header>
+      <button class="action-button primary" id="generate-chapter">${actionLabel("wave", "生成本章")}</button>
     <div class="studio-grid">
-      <aside class="panel stack chapter-panel"><div class="section-heading">${panelHeading("book", "章节目录")}
-        <button class="ghost" id="edit-structure">${icon("pencil")}<span class="truncate" data-i18n>调整分章</span></button></div>
+      <aside class="panel chapter-panel"><div class="section-heading">${panelHeading("book", "章节目录")}
+        <button class="action-button soft" id="edit-structure">${icon("pencil")}<span class="truncate" data-i18n>调整分章</span></button></div>
         <ol class="chapter-list">${book.chapters.map((item, index) => `<li><a href="#studio/${book.id}/${item.id}" ${item.id === chapter.id ? 'aria-current="page"' : ""}>
           <span class="chapter-number mono">${ordinal(index)}</span><span class="chapter-link-title"><span class="truncate">${safe(item.title)}</span>
           ${item.id === chapter.id ? '<small id="current-chapter-progress" class="truncate" hidden></small>' : ""}</span>
@@ -844,38 +865,41 @@ async function showStudio(bookId, chapterId, active) {
         <div class="chapter-picker"><label><span class="sr-only" data-i18n>选择章节</span><select id="studio-chapter">
           ${book.chapters.map((item, index) => `<option value="${item.id}" ${item.id === chapter.id ? "selected" : ""}>${ordinal(index)}. ${safe(item.title)}</option>`).join("")}
           </select></label></div>
-        <div class="book-downloads">
-          <button class="book-export" type="button" id="export-book-audio">${icon("package")}
+        <div class="book-actions">
+          <button class="action-button soft" type="button" id="export-book-audio">${icon("package")}
             <span id="book-export-label" class="truncate" data-i18n>打包导出音频</span></button>
-          <a class="button" href="/api/books/${book.id}/source">${icon("download")}<span class="truncate" data-i18n>下载原稿</span></a></div>
+          <button class="action-button primary" type="button" id="batch-generate" aria-haspopup="dialog">${actionLabel("wave", "批量生成")}</button></div>
         <div class="book-progress studio-book-progress"><div class="book-stat"><small data-i18n>全书进度</small>
           <small class="mono" id="studio-book-count" ${messageAttrs("{done} / {total}", { done: generated, total: book.chapters.length })}></small></div>
           <progress id="studio-book-progress" max="${book.chapters.length}" value="${generated}" data-i18n-aria-label="全书进度"></progress></div>
       </aside>
       <div class="panel studio-editor"><section class="panel stack editor-panel"><div class="section-heading chapter-heading"><div><h2 class="truncate">${safe(chapter.title)}</h2><p id="span-count" class="muted"></p></div>
-        <button class="ghost" id="edit-full">${icon("pencil")}<span class="truncate" data-i18n>编辑整章</span></button></div>
+        <button class="action-button soft" id="edit-full">${icon("pencil")}<span class="truncate" data-i18n>编辑整章</span></button></div>
         <div class="track-selector" id="track-selector"><span class="muted" data-i18n>片段</span>
           <div class="tracks"><ol class="track-list" id="tracks"></ol></div></div>
         <div class="reading"><div class="reading-heading"><label for="chapter-text">${icon("pencil")}<span id="edit-label"></span></label>
           <small id="edit-status" class="ok"></small></div>
           <textarea id="chapter-text" rows="5"></textarea>
-          <div class="reading-footer"><button class="ghost" id="save-text" data-i18n>保存正文</button><small id="character-count"></small></div></div>
-        <div class="actions segment-actions"><button id="previous-span">${icon("left")}${message("上一段")}</button>
-          <button id="next-span">${icon("right")}${message("下一段")}</button>
-          <button class="soft" id="redo-span">${icon("wave")}${message("重做选段")}</button></div></section>
+          <div class="reading-footer"><button class="action-button soft" id="save-text">${actionLabel("check", "保存正文")}</button><small id="character-count"></small></div></div>
+        <div class="actions segment-actions"><button class="action-button" id="previous-span">${actionLabel("left", "上一段")}</button>
+          <button class="action-button" id="next-span">${actionLabel("right", "下一段")}</button>
+          <button class="action-button soft" id="redo-span">${actionLabel("refresh", "重做选段")}</button></div></section>
         <section class="panel player"><div class="section-heading preview-heading">${panelHeading("headphones", "片段试听")}
           <small id="studio-audio-label"></small></div>
           ${wavePlayer("studio-audio")}
-          <div class="actions"><button class="soft" id="preview-span">${icon("play")}${message("试听选段")}</button>
-            <button id="play-chapter" data-i18n>播放本章</button><a id="audio-download" class="button ghost" hidden data-i18n>下载 MP3</a></div></section>
+          <div class="actions"><button class="action-button soft" id="preview-span">${actionLabel("headphones", "试听选段")}</button>
+            <button class="action-button" id="play-chapter">${actionLabel("play", "播放本章")}</button>
+            <a id="audio-download" class="button action-button" hidden>${actionLabel("download", "下载 MP3")}</a></div></section>
       </div>
-      <aside class="studio-side"><section class="panel stack voice-panel">${panelHeading("sliders", "朗读设置")}
-        <label data-i18n>语音引擎<select id="studio-engine"><option value="" data-i18n>选择语音引擎</option>${state.engines.map(engine =>
-          `<option value="${engine.id}" ${engine.id === view.engine ? "selected" : ""}>${safe(engine.provider.name)}</option>`).join("")}</select></label>
-        ${state.engines.length ? "" : '<a href="#settings/engines" data-i18n>配置语音引擎</a>'}
+      <aside class="studio-side"><section class="panel stack voice-panel">
+        <div class="stack voice-header">${panelHeading("sliders", "朗读设置")}
+          <label data-i18n>语音引擎<select id="studio-engine"><option value="" data-i18n>选择语音引擎</option>${state.engines.map(engine =>
+            `<option value="${engine.id}" ${engine.id === view.engine ? "selected" : ""}>${safe(engine.provider.name)}</option>`).join("")}</select></label>
+          ${state.engines.length ? "" : `<div><a class="button action-button soft" href="#settings/engines">${actionLabel("sliders", "配置语音引擎")}</a></div>`}</div>
         <div id="studio-options" class="stack compact"></div>
-        <div class="actions"><button id="save-chapter-voice" data-i18n>设为本章</button><button id="save-book-voice" data-i18n>设为全书默认</button>
-          <button class="ghost" id="inherit-voice" data-i18n>继承书籍设置</button></div>
+        <div class="actions voice-actions"><button class="action-button soft" id="save-chapter-voice">${actionLabel("file", "设为本章")}</button>
+          <button class="action-button soft" id="save-book-voice">${actionLabel("book", "设为全书默认")}</button>
+          <button class="action-button" id="inherit-voice">${actionLabel("inherit", "继承书籍设置")}</button></div>
         </section><section id="job" class="panel job" aria-live="polite"></section></aside>
     </div>
     <dialog class="delete-dialog" id="delete-book-dialog" aria-labelledby="delete-book-heading" aria-describedby="delete-book-description">
@@ -886,14 +910,38 @@ async function showStudio(bookId, chapterId, active) {
           <p class="muted" data-i18n>此操作无法撤销。</p>
         </div>
         <p class="error" role="alert" hidden></p>
-        <div class="dialog-actions"><button type="button" autofocus data-i18n>取消</button>
-          <button type="submit" class="primary danger" data-i18n>确认删除</button></div>
+        <div class="dialog-actions"><button type="button" class="action-button" autofocus>${actionLabel("close", "取消")}</button>
+          <button type="submit" class="action-button primary danger">${actionLabel("trash", "确认删除")}</button></div>
+      </form>
+    </dialog>
+    <dialog class="batch-dialog" id="batch-generate-dialog" aria-labelledby="batch-generate-heading" aria-describedby="batch-generate-description">
+      <form>
+        <h2 id="batch-generate-heading" data-i18n>批量生成章节？</h2>
+        <div id="batch-generate-description" class="stack compact">
+          <p ${messageAttrs("将按顺序为「{name}」中尚未完成的章节创建任务。", { name: book.title })}></p>
+          <p class="muted" data-i18n>使用已保存的正文和朗读设置。合成可能计费。</p>
+        </div>
+        <div id="batch-generate-result" class="stack compact" hidden>
+          <p id="batch-generate-summary" role="status"></p>
+          <p class="muted" data-i18n>以下章节需要单独处理。</p>
+          <ul class="batch-issues"></ul>
+        </div>
+        <p class="error" role="alert" hidden></p>
+        <div class="dialog-actions"><button type="button" class="action-button" autofocus>${actionLabel("close", "取消")}</button>
+          <button type="submit" class="action-button primary">${actionLabel("wave", "确认生成")}</button></div>
       </form>
     </dialog></article>`);
   drawWorkOptions(work);
   drawTracks(work);
   drawEditor(work);
   drawJob(work);
+  const chapterList = $(".chapter-list");
+  if (chapterList.clientHeight) {
+    chapterList.scrollTop = chapterScroll;
+    const selected = $("a[aria-current=page]", chapterList).getBoundingClientRect();
+    const viewport = chapterList.getBoundingClientRect();
+    chapterList.scrollTop += Math.min(0, selected.top - viewport.top) + Math.max(0, selected.bottom - viewport.bottom);
+  }
   on($("#studio-engine"), async e => {
     work.voice = { engine: e.target.value || null, options: {} };
     drawWorkOptions(work);
@@ -944,6 +992,7 @@ async function showStudio(bookId, chapterId, active) {
   });
   click("#export-audio", () => exportChapter(work, true));
   click("#export-book-audio", () => exportBook(book.id));
+  bindBatchGeneration(work);
   const dialog = $("#delete-book-dialog");
   let bookRemoved = false;
   const forgetBook = () => {
@@ -969,7 +1018,7 @@ async function showStudio(bookId, chapterId, active) {
         forgetBook();
         $("#delete-book-description", dialog).hidden = true;
         dialog.removeAttribute("aria-describedby");
-        setMessage($("button[type=button]", dialog), "返回书库");
+        setMessage($("button[type=button] span", dialog), "返回书库");
       } else if (!bookRemoved) {
         work.deleting = false;
         void updateJob(work).catch(toastError);
@@ -1003,6 +1052,7 @@ function drawWorkOptions(work) {
   const engine = state.engines.find(item => item.id === work.voice.engine);
   const host = $("#studio-options");
   host.replaceChildren();
+  host.scrollTop = 0;
   if (!engine) { work.readOptions = () => ({}); return; }
   work.readOptions = optionsPanel(host, engine.provider.options, work.voice.options, Boolean(engine.openai));
 }
@@ -1127,19 +1177,34 @@ async function refreshBookProgress(work) {
   $("#studio-book-progress").value = book.generated;
 }
 
+function scheduleBookProgress(work) {
+  if (work.bookProgressTimer) return;
+  work.bookProgressTimer = setTimeout(() => {
+    work.bookProgressTimer = null;
+    if (state.work === work && !work.deleting) void refreshBookProgress(work).catch(toastError);
+  }, 500);
+}
+
 function drawJob(work) {
   if (state.work !== work) return;
   syncGenerateButton(work);
   const job = work.job;
   const element = $("#job");
   if (!element) return;
+  const previous = work.renderedJob;
+  const sameJob = previous?.id === job?.id;
+  work.renderedJob = job;
+  if (job && !job.active && (!sameJob || previous.active || previous.done !== job.done)) {
+    void refreshBookProgress(work).catch(toastError);
+  }
   const total = work.view.spans.length;
   const chapterProgress = total ? `<div class="job-summary"><strong ${messageAttrs("{done} / {total}", { done: work.readySpans, total })}></strong>
     <small data-i18n>个片段就绪</small></div>
     <progress max="${total}" value="${work.readySpans}" data-i18n-aria-label="本章合成"></progress>` : "";
   if (!job) {
-    element.innerHTML = `${panelHeading("wave", "本章合成")}${chapterProgress}
-      <p class="muted" data-i18n>当前正文版本还没有合成任务。</p>`;
+    work.jobMarkup = "";
+    element.innerHTML = `<div class="stack compact">${panelHeading("wave", "本章合成")}${chapterProgress}
+      <p class="muted" data-i18n>当前正文版本还没有合成任务。</p></div>`;
     translate(element);
     return;
   }
@@ -1147,25 +1212,51 @@ function drawJob(work) {
   const unknown = errors.some(item => item.state === "unknown" && !item.resumable);
   const canRetry = job.stopped || errors.some(item => ["failed", "unknown"].includes(item.state));
   const label = job.active ? "生成中" : job.done === job.total ? "任务完成" : job.stopped ? "已停止" : "等待处理";
-  element.innerHTML = `<div class="job-head">${panelHeading("wave", "本章合成")}<span class="pill" data-i18n>${label}</span></div>
+  const command = job.active && !job.stopped ? "stop" : !job.active && canRetry ? "retry" : null;
+  const disabled = work.jobActionPending ? "disabled" : "";
+  const action = command === "stop"
+    ? `<button class="action-button" id="stop-job" ${disabled}>${actionLabel("stop", "停止派发")}</button>`
+    : command === "retry"
+      ? `<button class="action-button soft" id="retry-job" ${disabled}>${actionLabel("refresh", unknown ? "确认重试" : "继续任务")}</button>`
+      : "";
+  const markup = `<div class="stack compact">
+    <div class="job-head">${panelHeading("wave", "本章合成")}<span class="pill" data-i18n>${label}</span></div>
     ${chapterProgress || `<progress max="${job.total || 1}" value="${job.done}" data-i18n-aria-label="合成进度"></progress>`}
     ${job.active || job.total !== total || job.done !== work.readySpans
-      ? `<small ${messageAttrs("任务 {done} / {total} 片段", { done: job.done, total: job.total })}></small>` : ""}
-    ${errors.slice(0, 4).map(item => `<p class="job-warning">${message("片段 {index}", { index: item.index + 1 })} · ${message("{error}", { error: item.error })}</p>`).join("")}
-    <div class="actions">${job.active && !job.stopped ? '<button id="stop-job" data-i18n>停止派发</button>' : ""}
-      ${!job.active && canRetry ? `<button id="retry-job" data-i18n>${unknown ? "确认重试" : "继续任务"}</button>` : ""}</div>`;
+      ? `<small ${messageAttrs("任务 {done} / {total} 片段", { done: job.done, total: job.total })}></small>` : ""}</div>
+    ${errors.length ? `<div class="job-errors" tabindex="0">${errors.slice(0, 4).map(item => `<p class="job-warning">
+      ${message("片段 {index}", { index: item.index + 1 })} · ${message("{error}", { error: item.error })}</p>`).join("")}</div>` : ""}
+    ${action ? `<div class="actions">${action}</div>` : ""}`;
+  if (sameJob && work.jobMarkup === markup) return;
+  const previousErrors = sameJob ? $(".job-errors", element) : null;
+  const errorScroll = previousErrors?.scrollTop ?? 0;
+  const errorsFocused = previousErrors && previousErrors === document.activeElement;
+  const focusedAction = sameJob ? $("button:focus", element)?.id : null;
+  work.jobMarkup = markup;
+  element.innerHTML = markup;
   translate(element);
-  click("#stop-job", async () => {
-    work.job = await api(`/api/jobs/${job.id}/stop`, "POST", {});
-    drawJob(work);
-    await updateJob(work);
-  });
-  click("#retry-job", async () => {
-    if (unknown && !confirm(t("部分请求可能已在厂商处计费。确认重新提交结果未知的片段？"))) return;
-    work.job = await api(`/api/jobs/${job.id}/retry`, "POST", { confirm_unknown: unknown });
-    drawJob(work);
-    await updateJob(work);
-  });
+  const errorList = $(".job-errors", element);
+  if (errorList) {
+    errorList.scrollTop = errorScroll;
+    if (errorsFocused) errorList.focus({ preventScroll: true });
+  }
+  if (command) {
+    const selector = `#${command}-job`;
+    if (focusedAction === `${command}-job`) $(selector, element).focus({ preventScroll: true });
+    click(selector, async () => {
+      if (work.jobActionPending) return;
+      if (command === "retry" && unknown && !confirm(t("部分请求可能已在厂商处计费。确认重新提交结果未知的片段？"))) return;
+      work.jobActionPending = true;
+      try {
+        const payload = command === "retry" ? { confirm_unknown: unknown } : {};
+        work.job = await api(`/api/jobs/${job.id}/${command}`, "POST", payload);
+      } finally {
+        work.jobActionPending = false;
+        drawJob(work);
+      }
+      await updateJob(work);
+    }, element);
+  }
 }
 
 async function saveText(work) {
@@ -1217,7 +1308,6 @@ async function submit(work, index, force) {
   if (index !== null) work.pendingPreview = { job: job.id, index };
   drawJob(work);
   if (index === null && !job.active && job.done === job.total) {
-    void refreshBookProgress(work).catch(toastError);
     await refreshWork(work, false);
   }
   await updateJob(work);
@@ -1272,9 +1362,6 @@ async function updateJob(work) {
       work.job = job;
       if (job || previous) drawJob(work);
       if (job?.id !== previous?.id || job?.done !== previous?.done) await refreshWork(work, false);
-      if (job && !job.active && (previous?.active || previous?.id !== job.id)) {
-        void refreshBookProgress(work).catch(toastError);
-      }
 
       const pending = work.pendingPreview;
       if (state.work !== work || !pending) continue;
@@ -1339,12 +1426,13 @@ async function showStructure(work) {
         `<option value="${index}" ${index === selected ? "selected" : ""}>${index + 1}. ${safe(chapter.title)}</option>`).join("")}</select></label>
       <label data-i18n>章名<input required id="part-title" value="${attr(items[selected].title)}"></label>
       <label data-i18n>正文<textarea rows="9" id="part-text"></textarea></label>
-      <div class="actions"><button type="button" id="part-up" ${selected === 0 ? "disabled" : ""} data-i18n>上移</button>
-        <button type="button" id="part-down" ${selected + 1 === items.length ? "disabled" : ""} data-i18n>下移</button>
-        <button type="button" id="part-split" data-i18n>在光标处拆章</button>
-        <button type="button" id="part-merge" ${selected + 1 === items.length ? "disabled" : ""} data-i18n>合并下一章</button></div>
+      <div class="actions"><button type="button" class="action-button" id="part-up" ${selected === 0 ? "disabled" : ""}>${actionLabel("up", "上移")}</button>
+        <button type="button" class="action-button" id="part-down" ${selected + 1 === items.length ? "disabled" : ""}>${actionLabel("down", "下移")}</button>
+        <button type="button" class="action-button soft" id="part-split">${actionLabel("split", "在光标处拆章")}</button>
+        <button type="button" class="action-button soft" id="part-merge" ${selected + 1 === items.length ? "disabled" : ""}>${actionLabel("link", "合并下一章")}</button></div>
       <p id="structure-error" class="error" role="alert" hidden></p>
-      <div class="dialog-actions"><button type="button" data-close data-i18n>取消</button><button class="primary" type="submit" data-i18n>保存分章</button></div></form>`;
+      <div class="dialog-actions"><button type="button" class="action-button" data-close>${actionLabel("close", "取消")}</button>
+        <button class="action-button primary" type="submit">${actionLabel("check", "保存分章")}</button></div></form>`;
     const item = items[selected];
     const box = $("#part-text", dialog);
     const form = $("#structure-form", dialog);
@@ -1460,7 +1548,7 @@ function setPreferencesPage(section, content, dependencies) {
   const values = state.settings[section];
   setSettingsPage(section, `<form class="stack" id="preferences-form">
     <div class="preferences-grid">${content}</div>
-    <div class="dialog-actions"><button type="submit" class="primary" data-i18n>保存设置</button></div>
+    <div class="dialog-actions"><button type="submit" class="action-button primary">${actionLabel("check", "保存设置")}</button></div>
   </form>`);
   const form = $("#preferences-form");
   const field = name => $(`#preference-${name}`, form);
@@ -1516,7 +1604,7 @@ function showNetwork() {
     <h2 data-i18n>连接与并发</h2>
     ${preferenceSwitch("concurrency_enabled", "请求并发", values)}
     ${preferenceNumber("concurrency", "最大并发数", values, { max })}
-    <p class="muted" data-i18n>关闭后逐个发送合成请求。</p>
+    <p class="muted" data-i18n>关闭后逐个发送。引擎设有上限时也会生效。</p>
     <hr>
     ${preferenceSwitch("http2", "HTTP/2", values)}
     <hr>
@@ -1538,33 +1626,89 @@ function showNetwork() {
   });
 }
 
-function bindDeleteDialog(trigger, dialog, remove, confirmLabel = () => "确认删除") {
+function bindBatchGeneration(work) {
+  const dialog = $("#batch-generate-dialog");
+  const heading = $("#batch-generate-heading", dialog);
+  const description = $("#batch-generate-description", dialog);
+  const result = $("#batch-generate-result", dialog);
+  const summary = $("#batch-generate-summary", result);
+  const issues = $(".batch-issues", result);
+  const confirm = $("button[type=submit]", dialog);
+  const cancelLabel = $("button[type=button] span", dialog);
+  bindConfirmDialog($("#batch-generate"), dialog, async () => {
+    const { submitted, complete, active, issues: failures } = await api(`/api/books/${work.book.id}/generate`, "POST");
+    if (state.work !== work) return;
+    scheduleBookProgress(work);
+    const message = "新提交 {submitted} 章，已完成 {complete} 章，执行或排队中 {active} 章。";
+    const counts = { submitted, complete, active };
+    if (!failures.length) {
+      dialog.close();
+      toast(message, false, counts);
+      return;
+    }
+    setMessage(heading, "批量生成结果");
+    setMessage(cancelLabel, "关闭弹窗");
+    description.hidden = true;
+    confirm.hidden = true;
+    dialog.setAttribute("aria-describedby", summary.id);
+    issues.innerHTML = failures.map(({ chapter, title, error }) => `<li>
+      <a href="#studio/${work.book.id}/${attr(chapter)}">${safe(title)}</a>
+      <p class="muted" ${errorAttrs(error)}></p></li>`).join("");
+    translate(issues);
+    result.hidden = false;
+    setMessage(summary, message, counts);
+  }, {
+    pending: "正在提交…",
+    reset: () => {
+      setMessage(heading, "批量生成章节？");
+      setMessage(cancelLabel, "取消");
+      description.hidden = false;
+      confirm.hidden = false;
+      result.hidden = true;
+      issues.replaceChildren();
+      dialog.setAttribute("aria-describedby", description.id);
+    }
+  });
+  on(issues, e => {
+    if (e.target.closest("a")) dialog.close();
+  });
+}
+
+function bindDeleteDialog(trigger, dialog, remove, confirmLabel) {
+  bindConfirmDialog(trigger, dialog, remove, { pending: "正在删除…", confirmLabel });
+}
+
+function bindConfirmDialog(trigger, dialog, execute, { pending, confirmLabel, reset }) {
   const cancel = $("button[type=button]", dialog);
   const confirm = $("button[type=submit]", dialog);
+  const label = $("span", confirm);
+  const initialLabel = label.dataset.i18n;
   const status = $("[role=alert]", dialog);
   on(trigger, () => {
     openSelectMenu?.close();
     status.hidden = true;
+    reset?.();
     dialog.showModal();
   });
   on(cancel, () => dialog.close());
   on(dialog, e => { if (confirm.disabled) e.preventDefault(); }, "cancel");
   on($("form", dialog), async e => {
     e.preventDefault();
-    if (!dialog.open || confirm.disabled) return;
+    if (!dialog.open || confirm.hidden || confirm.disabled) return;
     confirm.disabled = true;
     cancel.disabled = true;
-    setMessage(confirm, "正在删除…");
+    setMessage(label, pending);
     status.hidden = true;
     try {
-      await remove();
+      await execute();
     } catch (error) {
       setError(status, error);
       status.hidden = false;
     } finally {
       confirm.disabled = false;
       cancel.disabled = false;
-      setMessage(confirm, confirmLabel());
+      setMessage(label, confirmLabel?.() ?? initialLabel);
+      if (dialog.open) (confirm.hidden ? cancel : confirm).focus({ preventScroll: true });
     }
   }, "submit");
 }
@@ -1576,10 +1720,10 @@ async function showEngines(active) {
   const preferred = state.engineId ?? state.settings.default_engine;
   const picked = state.engineId === "new" ? null : engines.find(engine => engine.id === preferred) ?? engines[0];
   const defaultEngine = Boolean(picked && picked.id === state.settings.default_engine);
-  const deleteAction = '<button id="delete-engine" type="button" class="danger" data-i18n>删除引擎</button>';
+  const deleteAction = `<button id="delete-engine" type="button" class="action-button danger">${actionLabel("trash", "删除引擎")}</button>`;
   const config = picked?.openai ?? { name: "OpenAI 兼容 TTS", base_url: "https://api.openai.com/v1", speed: true, instructions: false, response_format: true };
   setSettingsPage("engines", `<div class="engine-grid ${picked ? "has-preview" : ""}"><aside class="panel stack connections-panel"><div class="section-heading">
-      ${panelHeading("wave", "已保存的引擎")}<button type="button" class="icon-button" id="new-engine" data-i18n-aria-label="新建">+</button></div>
+      ${panelHeading("wave", "已保存的引擎")}<button type="button" class="action-button soft" id="new-engine">${actionLabel("plus", "新建")}</button></div>
       <ul class="connection-list">${engines.map(engine => `<li><button data-engine="${engine.id}" aria-pressed="${engine.id === picked?.id}">${icon("wave")}
         <span class="connection-name"><span class="truncate">${safe(engine.provider.name)}</span><small class="truncate">${safe(new URL(engine.provider.request.url).host)}</small></span>
         ${engine.id === state.settings.default_engine ? '<small class="connection-state truncate" data-i18n>默认</small>' : ""}</button></li>`).join("")}</ul>
@@ -1589,7 +1733,7 @@ async function showEngines(active) {
       ${picked && !picked.openai ? `<div class="section-heading">${panelHeading("sliders", "连接设置")}${deleteAction}</div>
         <div><h3 class="draft-name truncate">${safe(picked.provider.name)}</h3><p class="muted" data-i18n>高级 Provider</p></div>
         <div class="settings-path"><h3 data-i18n>工作流地址</h3>${destinations(picked.provider).map(url => `<code class="url">${safe(url)}</code>`).join("")}</div>
-        <div class="actions form-actions"><button id="edit-provider" data-i18n>编辑 Provider</button></div>` : `<form class="stack" id="engine-form">
+        <div class="actions"><button class="action-button primary" id="edit-provider">${actionLabel("pencil", "编辑 Provider")}</button></div>` : `<form class="stack" id="engine-form">
         <div class="section-heading">${panelHeading("sliders", "连接设置")}${picked ? deleteAction : ""}</div>
         <div class="row-fields"><label data-i18n>配置名称<input name="name" required value="${attr(config.name)}" ${picked ? "" : `data-i18n-default="${attr(config.name)}"`}></label>
           <div class="read-only-field"><span data-i18n>协议</span><p class="field-value" data-i18n>OpenAI 兼容 TTS</p></div></div>
@@ -1600,13 +1744,13 @@ async function showEngines(active) {
         <fieldset><legend data-i18n>此 API 支持的可调参数</legend>
           ${switchMarkup("engine-speed", "语速", config.speed)}${switchMarkup("engine-instructions", "朗读指令", config.instructions)}
           ${switchMarkup("engine-format", "音频格式", config.response_format)}</fieldset>
-        <div class="actions form-actions"><button type="submit" class="primary" id="save-engine" data-i18n>保存引擎</button></div></form>`}
+        <div class="actions form-actions"><button type="submit" class="action-button primary" id="save-engine">${actionLabel("check", "保存引擎")}</button></div></form>`}
     </section>
       ${picked ? `<section id="engine-preview" class="panel stack"><div class="section-heading">${panelHeading("headphones", "引擎试听")}
-        ${defaultEngine ? '<span class="pill" data-i18n>默认引擎</span>' : '<button id="use-engine" data-i18n>设为默认引擎</button>'}</div>
+        ${defaultEngine ? '<span class="pill" data-i18n>默认引擎</span>' : `<button class="action-button" id="use-engine">${actionLabel("check", "设为默认引擎")}</button>`}</div>
         <label data-i18n>试听文本<textarea rows="3" id="engine-sample" data-i18n-default="${attr(SAMPLE)}">${safe(SAMPLE)}</textarea></label>
         <div id="engine-options" class="stack"></div>
-        <div><button id="listen-engine" class="soft">${icon("wave")}${message("生成试听")}</button></div>${wavePlayer("engine-audio")}</section>` : ""}
+        <div><button id="listen-engine" class="action-button soft">${actionLabel("wave", "生成试听")}</button></div>${wavePlayer("engine-audio")}</section>` : ""}
     </div>
     ${picked ? `<dialog class="delete-dialog" id="delete-engine-dialog" aria-labelledby="delete-engine-heading" aria-describedby="delete-engine-description">
       <form>
@@ -1618,8 +1762,8 @@ async function showEngines(active) {
             ? "删除后将自动选用其他可用的语音引擎。" : "删除后将清除默认语音引擎。"}</p>` : ""}
         </div>
         <p class="error" role="alert" hidden></p>
-        <div class="dialog-actions"><button type="button" autofocus data-i18n>取消</button>
-          <button type="submit" class="primary danger" data-i18n>确认删除</button></div>
+        <div class="dialog-actions"><button type="button" class="action-button" autofocus>${actionLabel("close", "取消")}</button>
+          <button type="submit" class="action-button primary danger">${actionLabel("trash", "确认删除")}</button></div>
       </form>
     </dialog>` : ""}`);
   const deleteButton = $("#delete-engine");
@@ -1818,30 +1962,31 @@ async function showGenerator(active) {
   const edited = Boolean(draft && gen.json !== originalJson);
   const showForm = Boolean(draft && gen.tab !== "json");
   const disabled = enabled ? "" : 'inert aria-disabled="true"';
+  const configureText = `<a class="button action-button soft" href="#settings/text">${actionLabel("sliders", "配置文本 API")}</a>`;
   setSettingsPage("advanced", `<div class="generator-grid">
       <section class="panel stack generator-panel"><div class="section-heading generator-heading">${panelHeading("file", "Provider 生成器")}
         ${switchMarkup("advanced", "高级模式", enabled)}</div>
       <div class="stack" id="advanced-workspace" ${disabled}>
         ${profile ? "" : `<div class="section-heading"><p data-i18n>请先配置文本 API</p>
-          ${enabled ? "" : '<a class="button" href="#settings/text" data-i18n>配置文本 API</a>'}</div>`}
+          ${enabled ? "" : configureText}</div>`}
         <label data-i18n>厂商资料<textarea id="documentation" rows="11" data-i18n-placeholder="粘贴地址、请求结构和音频响应示例">${safe(gen.documentation)}</textarea></label>
         <label data-i18n>希望开放的设置<textarea id="requirements" rows="4" data-i18n-placeholder="例如固定音色和语速，只开放音调">${safe(gen.requirements)}</textarea></label>
         ${enabled ? `<div class="generator-connection"><label data-i18n>生成器使用的文本 API
           <select id="generator-text-api" ${profile ? "" : "disabled"}>${verifiedProfiles.map(({ id, settings: config }) =>
             `<option value="${id}" ${profile?.id === id ? "selected" : ""}>${safe(config.name)} · ${safe(config.model)}</option>`).join("")}</select></label>
-          <a class="button" href="#settings/text" data-i18n>配置文本 API</a></div>` : ""}
-        <div class="actions generator-actions"><button id="generate-provider" class="soft" ${profile ? "" : "disabled"}>${icon("sparkle")}${message(draft ? "重新生成草稿" : "生成草稿")}</button>
+          ${configureText}</div>` : ""}
+        <div class="actions generator-actions"><button id="generate-provider" class="action-button soft" ${profile ? "" : "disabled"}>${actionLabel("sparkle", draft ? "重新生成草稿" : "生成草稿")}</button>
           <p id="generation-result" class="muted" aria-live="polite"></p></div>
       </div></section>
       <section class="panel stack" id="advanced-drafts" ${disabled}><div class="section-heading">
         ${panelHeading("sparkle", "Provider 草稿")}
         <div class="actions draft-actions">
-          <button type="button" class="danger" id="delete-draft" ${enabled && draft && !stale ? "" : "disabled"} data-i18n>删除草稿</button>
-          <button type="button" class="ghost" id="new-draft" data-i18n>新草稿</button>
+          <button type="button" class="action-button danger" id="delete-draft" ${enabled && draft && !stale ? "" : "disabled"}>${actionLabel("trash", "删除草稿")}</button>
+          <button type="button" class="action-button soft" id="new-draft">${actionLabel("plus", "新草稿")}</button>
         </div></div>
         <label data-i18n>已保存草稿<select id="draft-list" data-empty-text="暂无草稿"><option value="" hidden data-i18n>选择草稿</option>${drafts.map(item => `<option value="${item.id}" ${item.id === draft?.id ? "selected" : ""}>${safe(item.provider.name)}</option>`).join("")}</select></label>
         ${stale ? `<div class="section-heading"><p role="status" data-i18n>草稿已修改，请重新加载</p>
-          <button type="button" id="reload-draft" data-i18n>重新加载草稿</button></div>` : ""}
+          <button type="button" class="action-button" id="reload-draft">${actionLabel("refresh", "重新加载草稿")}</button></div>` : ""}
         ${draft ? `<div class="section-heading"><div><h3 class="draft-name truncate">${safe(draft.provider.name)}</h3>
           <p class="muted">${draftProtocol(draft.provider)}</p></div>
           <small class="ok" id="draft-validation" ${edited ? "hidden" : ""} data-i18n>结构校验通过</small></div>
@@ -1859,13 +2004,14 @@ async function showGenerator(active) {
           <label data-i18n>试听文本<input id="draft-sample" value="${attr(gen.previewInput?.text ?? SAMPLE)}"
             ${gen.previewInput ? "" : `data-i18n-default="${attr(SAMPLE)}"`}></label>
           ${draft.preview ? `<p class="ok" data-i18n>短句试听通过</p>${wavePlayer("draft-audio", draft.preview.id)}` : ""}
-          <div class="actions"><button id="preview-draft" ${edited || stale ? "disabled" : ""} data-i18n>${draft.preview ? "再次试听" : "试听草稿"}</button>
-            <button class="primary" id="enable-draft" ${draft.tested && !edited && !stale ? "" : "disabled"} data-i18n>保存并启用</button></div>
+          <div class="actions"><button class="action-button soft" id="preview-draft" ${edited || stale ? "disabled" : ""}>${actionLabel("headphones", draft.preview ? "再次试听" : "试听草稿")}</button>
+            <button class="action-button primary" id="enable-draft" ${draft.tested && !edited && !stale ? "" : "disabled"}>${actionLabel("check", "保存并启用")}</button></div>
           </section>` : ""}
         <section class="stack" id="draft-json" ${draft ? 'role="tabpanel" aria-labelledby="draft-tab-json"' : ""} ${showForm ? "hidden" : ""}>
           <label data-i18n>工作流 JSON<textarea id="provider-json" class="mono" rows="10" data-i18n-placeholder="生成草稿，或粘贴 Provider JSON">${safe(gen.json)}</textarea></label>
           ${draft ? `<div class="settings-path"><h3 data-i18n>工作流地址</h3>${destinations(draft.provider).map(url => `<code class="url">${safe(url)}</code>`).join("")}</div>` : ""}
-          <div class="actions"><button id="save-draft" ${stale ? "disabled" : ""} data-i18n>校验并保存草稿</button>${draft ? '<button id="download-provider" data-i18n>导出 JSON</button>' : ""}</div>
+          <div class="actions"><button class="action-button" id="save-draft" ${stale ? "disabled" : ""}>${actionLabel("check", "校验并保存草稿")}</button>
+            ${draft ? `<button class="action-button" id="download-provider">${actionLabel("download", "导出 JSON")}</button>` : ""}</div>
         </section>
       </section>
     </div>
@@ -1874,8 +2020,8 @@ async function showGenerator(active) {
         <h2 id="delete-draft-heading" data-i18n>删除草稿？</h2>
         <p id="delete-draft-description" ${messageAttrs("将删除草稿「{name}」。此操作无法撤销。", { name: draft.provider.name })}></p>
         <p class="error" role="alert" hidden></p>
-        <div class="dialog-actions"><button type="button" autofocus data-i18n>取消</button>
-          <button type="submit" class="primary danger" data-i18n>确认删除</button></div>
+        <div class="dialog-actions"><button type="button" class="action-button" autofocus>${actionLabel("close", "取消")}</button>
+          <button type="submit" class="action-button primary danger">${actionLabel("trash", "确认删除")}</button></div>
       </form>
     </dialog>` : ""}`);
   const modeSwitch = $("#advanced");
@@ -2122,7 +2268,8 @@ async function showText(active) {
     }
   }
   setSettingsPage("text", `<div class="split-grid">
-    <aside class="panel stack connections-panel"><div class="section-heading">${panelHeading("brackets", "文本连接")}<button class="icon-button" id="new-text" data-i18n-aria-label="新建">+</button></div>
+    <aside class="panel stack connections-panel"><div class="section-heading">${panelHeading("brackets", "文本连接")}
+      <button class="action-button soft" id="new-text">${actionLabel("plus", "新建")}</button></div>
       <ul class="connection-list">${profiles.map(profile => `<li><button data-text="${profile.id}" aria-pressed="${profile.id === picked?.id}">
         ${icon("brackets")}<span class="connection-name"><span class="truncate">${safe(profile.settings.name)}</span><small class="truncate">${safe(profile.settings.model)}</small></span>
         ${profile.id === state.settings.text_profile ? '<small class="connection-state truncate" data-i18n>使用中</small>' : profile.verified ? "" : '<small class="connection-state truncate" data-i18n>待验证</small>'}</button></li>`).join("")}</ul>
@@ -2130,7 +2277,7 @@ async function showText(active) {
     </aside>
     <form id="text-form" class="panel stack">
       <div class="section-heading">${panelHeading("sliders", picked ? "编辑文本连接" : "配置文本连接")}
-        ${state.enableAfterText ? '<a class="button" href="#settings/advanced" data-i18n>返回高级语音引擎</a>' : ""}</div>
+        ${state.enableAfterText ? `<a class="button action-button" href="#settings/advanced">${actionLabel("left", "返回高级语音引擎")}</a>` : ""}</div>
       <label data-i18n>连接名称<input name="name" required value="${attr(values.name)}"></label>
       <div class="row-fields"><label data-i18n>文本协议<select name="preset">${presets.map(preset =>
         `<option value="${preset.id}" ${values.preset === preset.id ? "selected" : ""} data-i18n>${safe(preset.label)}</option>`).join("")}</select></label>
@@ -2147,9 +2294,9 @@ async function showText(active) {
         <label data-i18n>额外请求头（JSON）<textarea name="headers" class="mono" rows="3" placeholder='{"X-Custom-Key":{"$credential":"custom_key"}}'>${safe(values.headers ? pretty(values.headers) : "")}</textarea></label>
         <label data-i18n>额外请求参数（JSON）<textarea name="parameters" class="mono" rows="3">${safe(values.parameters ? pretty(values.parameters) : "")}</textarea></label>
       </div></details>
-      <div class="actions form-actions"><button type="button" id="test-text" data-i18n>测试连接</button>
-        <button type="submit" class="primary" id="save-text-api" data-i18n>保存并选用</button>
-        ${picked ? '<button type="button" class="danger" id="delete-text-connection" data-i18n>删除连接</button>' : ""}</div>
+      <div class="actions form-actions"><button type="button" class="action-button soft" id="test-text">${actionLabel("link", "测试连接")}</button>
+        <button type="submit" class="action-button primary" id="save-text-api">${actionLabel("check", "保存并选用")}</button>
+        ${picked ? `<button type="button" class="action-button danger" id="delete-text-connection">${actionLabel("trash", "删除连接")}</button>` : ""}</div>
       <p id="text-status" aria-live="polite"></p>
     </form></div>
     ${picked ? `<dialog class="delete-dialog" id="delete-text-dialog" aria-labelledby="delete-text-heading" aria-describedby="delete-text-description">
@@ -2160,8 +2307,8 @@ async function showText(active) {
           ${deleteEffect ? `<p class="muted" data-i18n>${deleteEffect}</p>` : ""}
         </div>
         <p class="error" id="delete-text-error" role="alert" hidden></p>
-        <div class="dialog-actions"><button type="button" id="cancel-text-delete" autofocus data-i18n>取消</button>
-          <button type="submit" class="primary danger" id="confirm-text-delete" data-i18n>确认删除</button></div>
+        <div class="dialog-actions"><button type="button" class="action-button" id="cancel-text-delete" autofocus>${actionLabel("close", "取消")}</button>
+          <button type="submit" class="action-button primary danger" id="confirm-text-delete">${actionLabel("trash", "确认删除")}</button></div>
       </form>
     </dialog>` : ""}`);
   const form = $("#text-form");
@@ -2417,7 +2564,10 @@ async function start() {
   await route();
   const events = new EventSource("/api/events");
   events.addEventListener("jobs", () => {
-    if (state.work) void updateJob(state.work).catch(toastError);
+    const work = state.work;
+    if (!work || work.deleting) return;
+    void updateJob(work).catch(toastError);
+    scheduleBookProgress(work);
   });
 }
 

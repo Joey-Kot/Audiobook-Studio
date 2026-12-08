@@ -415,10 +415,10 @@
       <text x="62" y="134" fill="#ecf5f2" font-size="44" font-weight="650" letter-spacing="1">书库</text>
       <g role="button" aria-label="导入书稿">
         <rect x="1546" y="95" width="144" height="42" fill="#93d9b6" rx="21" fill-opacity="1"/>
-        <g transform="translate(1576 107.5) scale(0.7083333333333334)" aria-hidden="true">
+        <g transform="translate(1576.25 107.5) scale(0.7083333333333334)" aria-hidden="true">
           <path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="#122f28" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <text x="1600" y="121.4" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">导入书稿</text>
+        <text x="1598" y="121.75" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">导入书稿</text>
       </g>
     </g>
     <g id="book-shelf" role="group" aria-label="全部书稿">
@@ -493,10 +493,10 @@
       <rect x="1292" y="388" width="227.17" height="5" fill="#93d9b6" rx="2.5"/>
       <a href="Studio.dark.svg" aria-label="打开制作台" xlink:href="Studio.dark.svg" tabindex="-1">
         <rect x="1292" y="425" width="151" height="37" fill="#93d9b6" rx="18.5" fill-opacity="1"/>
-        <g transform="translate(1318 435) scale(0.7083333333333334)" aria-hidden="true">
+        <g transform="translate(1318.5 435) scale(0.7083333333333334)" aria-hidden="true">
           <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="#122f28" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
-        <text x="1342" y="448.9" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">打开制作台</text>
+        <text x="1340" y="449.25" fill="#122f28" font-size="15" font-weight="620" text-anchor="start">打开制作台</text>
       </a>
     </g>
     <g id="last-preview" aria-label="最近试听">
@@ -525,21 +525,21 @@
     <text x="530" y="259" font-size="14" fill="#b0c4c3" font-weight="450" text-anchor="start">输入书名</text>
     <rect x="518" y="293" width="716" height="59" fill="#253d41" stroke="#45605f" rx="8"/>
     <rect x="528" y="302" width="132" height="41" fill="#20363a" stroke="#45605f" rx="7"/>
-    <path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" transform="translate(539 314) scale(.72)" fill="none" stroke="#9be0be" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="603" y="327" font-size="13" fill="#9be0be" font-weight="600" text-anchor="middle">选择 TXT 文件</text>
+    <path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" transform="translate(540.75 313.75) scale(.72)" fill="none" stroke="#9be0be" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="604.5" y="327.5" font-size="13" fill="#9be0be" font-weight="600" text-anchor="middle">选择 TXT 文件</text>
     <text x="673" y="328" font-size="14" fill="#b0c4c3" font-weight="450" text-anchor="start">未选择文件</text>
     <text x="518" y="386" font-size="14" fill="#ecf5f2" font-weight="550" text-anchor="start">书稿正文</text>
     <rect x="518" y="397" width="716" height="219" fill="#253d41" stroke="#45605f" rx="8"/>
     <text x="530" y="424" font-size="14" fill="#b0c4c3" font-weight="450" text-anchor="start">第一章　潮声入夜</text>
-    <rect x="1143" y="639" width="91" height="40" fill="#93d9b6" rx="20"/>
-    <text x="1188.5" y="665" font-size="14" fill="#122f28" font-weight="600" text-anchor="middle">导入书稿</text>
+    <rect x="1141.5" y="639" width="92.5" height="40" fill="#93d9b6" rx="20"/>
+    <text x="1187.5" y="664.25" font-size="14" fill="#122f28" font-weight="600" text-anchor="middle">导入书稿</text>
     <a href="Library.dark.svg" aria-label="关闭弹窗" xlink:href="Library.dark.svg">
       <rect x="1198" y="138" width="36" height="36" fill="#20363a" stroke="#45605f" rx="8"/>
       <path d="M1211 151l10 10m0-10l-10 10" fill="none" stroke="#9be0be" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </a>
     <a href="Library.dark.svg" aria-label="取消" xlink:href="Library.dark.svg">
-      <rect x="1067" y="639" width="66" height="40" fill="#20363a" stroke="#45605f" rx="8"/>
-      <text x="1100" y="665" font-size="14" fill="#ecf5f2" font-weight="600" text-anchor="middle">取消</text>
+      <rect x="1067" y="639" width="64.5" height="40" fill="#20363a" stroke="#45605f" rx="8"/>
+      <text x="1099.25" y="664.25" font-size="14" fill="#ecf5f2" font-weight="600" text-anchor="middle">取消</text>
     </a>
   </g>
 </svg>

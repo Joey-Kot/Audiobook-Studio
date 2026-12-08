@@ -10,7 +10,15 @@ use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, ffi::OsStr, fs, io, ops::Range, path::Path, sync::LazyLock};
 use uuid::Uuid;
 
+mod chapters;
+
 const DELETED_BOOK_PREFIX: &str = ".deleted-";
+// Both the library count and batch generation use completion for the current manuscript revision.
+pub(crate) const CHAPTER_COMPLETE: &str = "EXISTS(
+    SELECT 1 FROM jobs j WHERE j.chapter = c.id AND j.revision = c.revision AND j.whole = 1
+    AND EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id)
+    AND NOT EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id AND s.state NOT IN ('done', 'skipped'))
+)";
 
 #[derive(Debug, thiserror::Error)]
 #[error("File cleanup failed for the book removed from the library")]
@@ -94,12 +102,12 @@ fn content(text: &str) -> Result<()> {
 impl Studio {
     pub fn library(&self) -> Result<Vec<LibraryBook>> {
         let db = self.db.lock().unwrap();
-        let mut statement = db.prepare("SELECT b.id, b.title, COUNT(c.id),
-            COALESCE(SUM(EXISTS(SELECT 1 FROM jobs j WHERE j.chapter = c.id AND j.revision = c.revision AND j.whole = 1
-                AND EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id)
-                AND NOT EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id AND s.state NOT IN ('done', 'skipped')))), 0)
+        let mut statement = db.prepare(&format!(
+            "SELECT b.id, b.title, COUNT(c.id),
+            COALESCE(SUM({CHAPTER_COMPLETE}), 0)
             FROM books b LEFT JOIN chapters c ON c.book = b.id AND c.archived = 0
-            GROUP BY b.id ORDER BY b.rowid DESC")?;
+            GROUP BY b.id ORDER BY b.rowid DESC"
+        ))?;
         let rows = statement.query_map([], |row| {
             Ok((
                 row.get::<_, String>(0)?,
@@ -123,7 +131,7 @@ impl Studio {
     pub fn import(&self, title_text: &str, text: &str, titles: ChapterTitles) -> Result<Book> {
         let title_text = title(title_text)?;
         content(text)?;
-        let sections = chapters(text, titles);
+        let sections = chapters::detect(text, titles);
         ensure!(sections.len() <= 2000, "单本书最多 2000 章");
         let id = Uuid::new_v4();
         self.transaction(|db| {
@@ -420,10 +428,19 @@ impl Studio {
         chapter: &Chapter,
         override_voice: Option<&Voice>,
     ) -> Result<Option<(Engine, Options)>> {
-        let settings = self.settings();
         let book = self.book(chapter.book)?;
+        self.chapter_voice_with_defaults(chapter, &book.voice, override_voice)
+    }
+
+    pub(crate) fn chapter_voice_with_defaults(
+        &self,
+        chapter: &Chapter,
+        defaults: &Voice,
+        override_voice: Option<&Voice>,
+    ) -> Result<Option<(Engine, Options)>> {
+        let settings = self.settings();
         let voice = override_voice.or(chapter.voice.as_ref());
-        let book_engine = book.voice.engine.or(settings.default_engine);
+        let book_engine = defaults.engine.or(settings.default_engine);
         let Some(engine_id) = voice.and_then(|voice| voice.engine).or(book_engine) else {
             return Ok(None);
         };
@@ -444,7 +461,7 @@ impl Studio {
             voice.options.clone()
         } else {
             let mut options = if book_engine == Some(engine.id) {
-                book.voice.options
+                defaults.options.clone()
             } else {
                 Options::new()
             };
@@ -524,47 +541,6 @@ fn chapter_info(row: ChapterRow) -> Result<Chapter> {
             .map(|value| serde_json::from_str(&value))
             .transpose()?,
     })
-}
-
-fn chapters(text: &str, titles: ChapterTitles) -> Vec<(String, Range<usize>)> {
-    static HEADING: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)^(?:第\s*[零〇一二三四五六七八九十百千万两0-9]+\s*[章节回卷部篇](?:\s*.*)?|chapter\s+[0-9ivxlcdm]+(?:[[:punct:][:space:]].*)?|序章|楔子|尾声|后记)$").unwrap()
-    });
-    let mut headings = Vec::new();
-    let mut offset = 0;
-    for line in text.split_inclusive('\n') {
-        let label = line
-            .trim()
-            .trim_start_matches('\u{feff}')
-            .trim_start_matches('#')
-            .trim();
-        if label.chars().count() <= 120 && HEADING.is_match(label) {
-            headings.push((label.to_owned(), offset));
-        }
-        offset += line.len();
-    }
-    if let Some((_, start)) = headings.first_mut() {
-        if *start > 0 && !text[..*start].trim().is_empty() {
-            headings.insert(0, (titles.preface.into(), 0));
-        } else {
-            *start = 0;
-        }
-    } else {
-        headings.push((titles.body.into(), 0));
-    }
-    headings
-        .iter()
-        .enumerate()
-        .map(|(index, (name, start))| {
-            (
-                name.clone(),
-                *start
-                    ..headings
-                        .get(index + 1)
-                        .map_or(text.len(), |(_, start)| *start),
-            )
-        })
-        .collect()
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize)]

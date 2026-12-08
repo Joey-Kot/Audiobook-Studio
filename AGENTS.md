@@ -29,7 +29,7 @@ flowchart LR
 
 顶栏使用居中的书库、制作台、设置胶囊导航。手机上导航移到品牌和语言控件下方。`setSettingsPage` 把设置分类放在桌面左侧、手机内容上方，右侧内容与选项卡顶端对齐。`scrollbar-gutter: stable` 和设置网格列宽避免切换不同高度的子页时横向跳动。选中项使用 `aria-current`，右侧从面板内容开始。
 
-`showLibrary` 使用 `book-covers.svg` 的四套封面，按书库中的新增顺序轮换。全书进度来自已生成的章节。继续制作跳到当前页面会话中最近打开的章节，最近试听播放该会话中最后试听的片段。`showStudio` 在桌面使用章节目录、正文和试听、朗读设置和进度三栏。手机上用下拉框选章，并将各面板纵向排列。
+`showLibrary` 使用 `book-covers.svg` 的四套封面，按书库中的新增顺序轮换。全书进度来自已生成的章节。继续制作跳到当前页面会话中最近打开的章节，最近试听播放该会话中最后试听的片段。`showStudio` 在桌面将章节目录、正文和试听、朗读设置和进度三栏限制在视口内。目录、朗读参数和任务错误可独立滚动，空间不足时对应栏也可滚动。切换同一本书的章节时，目录保留滚动位置并将当前章滚入可视范围。手机上用下拉框选章，各面板纵向排列，使用页面滚动。
 
 `wavePlayer` 使用音频元素播放和读取时长，范围控件负责定位。浏览器尝试解码不超过 180 秒且不大于 4 MiB 的本机音频来绘制波形，较长或无法解码的文件使用均匀刻度。
 
@@ -41,9 +41,9 @@ flowchart LR
 | 分段合并 | `#settings/segmentation` | `showSegmentation` |
 | 网络 | `#settings/network` | `showNetwork` |
 
-`parts` 继续识别旧书签。`enhanceSelects` 为原生单选框渲染主题菜单，取值、校验和提交沿用 `select`。测试空菜单、选中勾选、方向键与 Escape、分章弹窗内的菜单，以及暗色和手机布局。导航、紧凑标题和列表名称超出单行宽度时显示省略号。悬停截断的文本或用键盘聚焦对应控件时显示全文。提示框使用当前主题，优先放在控件右侧，空间不足时换边，尖角指向控件。输入控件的键盘焦点使用 1 像素内侧描边，弹窗容器本身无焦点框。
+`parts` 继续识别旧书签。`enhanceSelects` 为原生单选框渲染主题菜单，取值、校验和提交沿用 `select`。菜单随视口和滚动容器重新定位，触发按钮完全离开可视区域时关闭。测试空菜单、选中勾选、方向键与 Escape、分章弹窗内的菜单，以及暗色和手机布局。导航、紧凑标题和列表名称超出单行宽度时显示省略号。悬停截断的文本或用键盘聚焦对应控件时显示全文。提示框使用当前主题，优先放在控件右侧，空间不足时换边，尖角指向控件。输入控件的键盘焦点使用 1 像素内侧描边，弹窗容器本身无焦点框。
 
-导入弹窗的书名框接收初始焦点。**选择 TXT 文件** 按钮打开原生文件选择器，文件名通过状态区显示。用 Tab、Shift+Tab 和 Enter 核对焦点顺序及选文件。语音引擎与文本 API 的红色删除按钮共用 `bindDeleteDialog`，提交确认前不发删除请求。界面变化同步到 `UI-Design/DesktopUI/` 与 `UI-Design/MobileUI/` 的明暗 SVG。
+主要操作使用 `.action-button` 胶囊按钮，图标和文字一同居中，颜色区分普通、主要和删除操作。导入弹窗的书名框接收初始焦点，**选择 TXT 文件** 打开原生文件选择器，文件名通过状态区显示。删除与批量生成弹窗复用 `bindConfirmDialog`，提交前可取消，提交期间锁定操作按钮。界面变化同步到 `UI-Design/DesktopUI/` 与 `UI-Design/MobileUI/` 的明暗 SVG。
 
 ### 多语言
 
@@ -69,7 +69,7 @@ flowchart LR
 | `books/<书籍ID>/exports/` | 单章 MP3 和整书音频 ZIP |
 | `previews/` | 引擎与 Provider 草稿的试听音频 |
 
-- `settings.json` 通过同目录临时文件写入。旧配置缺少 `segmentation` 或 `network` 时使用相应默认值。`studio.sqlite3` 使用 WAL 和 `PRAGMA user_version`。`schema.sql` 定义初始表，`store::Studio::open` 执行版本迁移。版本 2 新增 `tokens` 表，版本 3 把 `segments.ready_at` 转为毫秒。早期凭据配置可在连接页面重新填写 Token。
+- `settings.json` 通过同目录临时文件写入。旧配置缺少 `segmentation` 或 `network` 时使用相应默认值。`studio.sqlite3` 使用 WAL 和 `PRAGMA user_version`。`schema.sql` 定义初始表，`store::Studio::open` 执行版本迁移。版本 2 新增 `tokens` 表，版本 3 把 `segments.ready_at` 转为毫秒。版本 4 在同一事务中将旧 Provider、草稿及任务中存为 `1` 的并发上限迁为继承全局设置，并更新受影响的草稿修订号。早期凭据配置可在连接页面重新填写 Token。
 - 启动时用 `studio.lock` 对数据目录加独占锁。数据库存放应用相对路径。读取书稿修订时校验 SHA-256，音频缓存也用 SHA-256 判断可复用性。
 - 修改正文时先写新修订文件，再提交 SQLite 指针。任务固定读取提交时的修订。调整分章会归档移出的章节记录及历史。导入入口为 `POST /api/books`。分章页面从书籍响应读取 `structure_version`，保存时通过 `PUT /api/books/{id}/chapters` 一并提交 `structure_version` 和 `chapters`。后端在同一事务内核对由章节顺序、章名和正文修订计算的版本。
 - `credentials::Binding` 解析网页 Token 输入。令牌值写入 SQLite 的 `tokens` 表，连接、草稿和引擎版本持有数据库引用。保存新值和引用时共用事务。同一连接的 Token 留空时沿用原值。变更请求源地址时重新填写。
@@ -117,15 +117,21 @@ flowchart LR
 
 ## 片段、任务和导出
 
+### TXT 导入与分章
+
+`books::chapters::detect` 从编号、标题格式和相邻正文推断章节边界，识别目录、分卷、章节和具有连贯编号的列表式标题。目录条目只影响边界识别，原稿和章节范围保留原始字节。正文前的内容放入本地化的前言章，找不到标题时按单章导入。在制作台可以改名、排序、拆章和合章。
+
 ### 分段与网络设置
 
 `books::Segmentation` 默认启用 1000 字符上限和短段合并，短段阈值为 5。`books::segments` 优先保留段落。超限时依次选择句末标点、逗号等停顿处和字符边界。短段按去除首尾空白后的原片段计数，只合并连续低于阈值的片段。合并后的长度包含原换行，同时受启用的字符上限和 `Provider::fits` 约束。`spans` 记录原文 UTF-8 字节范围。片段编辑使用开始时的范围，选段提交时可以附带范围供后端核对。准备分段失败时，`ChapterView` 返回 `plan_error`，制作台仍可编辑正文和朗读参数。
 
-`wire::NetworkSettings` 默认开启并发、HTTP/2、SSL 验证和 120 秒请求超时。全局并发上限为 10，关闭并发时为 1，并继续受厂商限制约束。自动重试默认关闭，次数默认 3，初始退避 0.5 秒，后续每次翻倍。`NetworkSettings::retry_wait` 依据请求可否安全重做和错误类型判定是否重试，等待时间取指数退避和 `Retry-After` 中较长的值。
+`wire::NetworkSettings` 默认开启并发、HTTP/2、SSL 验证和 120 秒请求超时。全局并发上限为 10，关闭并发时为 1。Provider 省略 `concurrency` 时继承全局设置，显式填写时同时遵守该引擎的上限。自动重试默认关闭，次数默认 3，初始退避 0.5 秒，后续每次翻倍。`NetworkSettings::retry_wait` 依据请求可否安全重做和错误类型判定是否重试，等待时间取指数退避和 `Retry-After` 中较长的值。
 
 网页用 `PATCH /api/settings` 在服务端合并指定的顶层设置，完整替换使用 `PUT`。`Studio::update_settings` 在持久化网络设置后安装对应的 `Executor`，进行中的请求继续使用原客户端。HTTP/2 控制 HTTPS 的 ALPN 协商，SSL 验证应用于 HTTPS 和 WSS。全局请求超时作用于 HTTP 和 WebSocket，文本连接、取令牌和 Provider 工作流自己的时限同时有效。
 
 ### 任务状态和恢复
+
+制作台的 **批量生成** 经弹窗确认后调用 `POST /api/books/{id}/generate`，按书目顺序使用已保存的正文和朗读设置创建整章任务。`jobs::enqueue_book` 在每章入队前重新核对正文修订和任务状态，跳过当前正文已生成或已有任务正在执行、排队的章节。已停止、有厂商任务待续查、结果未知或提交失败的章节会在结果弹窗列出，可打开对应章节处理。制作台随任务事件刷新全书进度，当前任务显示内容变化时才重绘状态区，保留错误列表的滚动位置及仍可用控件的焦点。
 
 1. `jobs::enqueue` 固定修订、引擎版本、有效参数和片段顺序。按章节、片段原文、引擎版本和有效参数计算缓存键，音频散列一致时才复用。生成成功时，同一任务内仍待首次派发的同键片段共用音频。重做选段可跳过缓存。检查意外重新生成时，先对照 `jobs::Plan::key`，再用 `audio::intact` 区分文件缺失和内容变化。
 2. `jobs::dispatch` 按当前并发设置、厂商并发限制和毫秒级 `ready_at` 派发。普通片段从 `queued` 到 `running`，最终为 `done`、`failed` 或 `unknown`，空白片段为 `skipped`。结果未知时，同一任务内待提交的同键片段进入 `blocked`，等待共用后续恢复出的音频。其他任务若有同键的待提交片段，需要先处理原任务的未知结果才能继续。启动时暂停旧队列中仍有这种冲突的任务。停止派发或调低并发时，在途请求继续执行。制作台收到 SSE 事件后通过 `GET /api/chapters/{id}/job` 查找当前章节的任务，优先显示仍在执行或等待派发的任务，包括旧正文修订上的任务。
@@ -134,7 +140,7 @@ flowchart LR
 
 ### 原稿、单章 MP3 和整书 ZIP
 
-制作台的 **打包导出音频** 位于 **下载原稿** 上方。原稿从 `GET /api/books/{id}/source` 下载。`jobs::export` 按当前修订、引擎版本和取值查找完整片段。当前分段缺少音频或无法生成分段方案时，可使用同修订、同引擎版本和同取值的已完成整章任务。`audio::export` 和 `audio::bundle` 共用章节编码流程，按顺序把片段解码为单声道 44.1 kHz PCM，再由 FFmpeg 的 `libmp3lame` 编码。
+制作台的 **打包导出音频** 位于 **批量生成** 上方。原稿从 `GET /api/books/{id}/source` 下载。`jobs::export` 按当前修订、引擎版本和取值查找完整片段。当前分段缺少音频或无法生成分段方案时，可使用同修订、同引擎版本和同取值的已完成整章任务。`audio::export` 和 `audio::bundle` 共用章节编码流程，按顺序把片段解码为单声道 44.1 kHz PCM，再由 FFmpeg 的 `libmp3lame` 编码。
 
 `POST /api/books/{id}/export` 按书目顺序打包当前修订有完整音频的章节，每章编码后立即写入临时 ZIP 并关闭章节文件。`GET /api/books/{id}/exports/{archive}` 提供 ZIP 下载。单章和整书导出都在写完后原子发布。每次导出拥有独立路径，旧的下载链接继续提供原文件。
 
@@ -187,7 +193,7 @@ Provider JSON 导出只包含工作流和认证字段别名。诊断使用厂商
 | --- | --- |
 | `src/main.rs`、`src/config.rs`、`src/api.rs` | 启动、监听、命令行、本机网页与 JSON API |
 | `src/store.rs`、`src/schema.sql`、`src/credentials.rs` | 设置、SQLite 迁移和 Token |
-| `src/books.rs`、`src/jobs.rs`、`src/audio.rs` | 导入、分章、分段、队列、恢复和音频导出 |
+| `src/books.rs`、`src/books/chapters.rs`、`src/jobs.rs`、`src/audio.rs` | 导入、分章、分段、队列、恢复和音频导出 |
 | `src/native_audio.rs`、`native/audio.c` | 内嵌 FFmpeg 的文件读写、解码、重采样和 MP3 编码 |
 | `src/text_api.rs`、`src/provider/`、`src/wire.rs` | 文本协议、Provider 校验与执行、认证和网络设置 |
 | `web/`、`UI-Design/` | 内嵌前端、翻译，以及桌面和手机 SVG 设计稿 |

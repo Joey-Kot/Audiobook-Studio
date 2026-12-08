@@ -175,6 +175,7 @@ fn router(studio: App) -> Router {
         .route("/api/books", get(library).post(import))
         .route("/api/books/{id}", get(book).delete(delete_book))
         .route("/api/books/{id}/source", get(source))
+        .route("/api/books/{id}/generate", post(generate_book))
         .route("/api/books/{id}/export", post(export_book))
         .route("/api/books/{id}/exports/{archive}", get(download_book))
         .route("/api/books/{id}/chapters", put(structure))
@@ -537,6 +538,16 @@ async fn generate_chapter(
         input.force,
         input.range,
     )?))
+}
+
+async fn generate_book(
+    State(studio): State<App>,
+    Path(id): Path<Uuid>,
+) -> Api<Json<jobs::BatchResult>> {
+    let result = tokio::task::spawn_blocking(move || jobs::enqueue_book(&studio, id))
+        .await
+        .context("Could not submit the book synthesis jobs")??;
+    Ok(Json(result))
 }
 
 async fn export(

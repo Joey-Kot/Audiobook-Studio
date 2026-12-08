@@ -67,8 +67,8 @@
       </div>
       <label data-i18n="书名">Book title<input name="title" required maxlength="180" placeholder="Enter a title" data-i18n-placeholder="输入书名" autofocus></label>
       <div class="file-picker">
-        <button type="button" id="choose-book-file" aria-describedby="book-file-name">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="action-button soft" id="choose-book-file" aria-describedby="book-file-name">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true">
             <path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
           </svg>
           <span data-i18n="选择 TXT 文件">Choose TXT file</span>
@@ -78,8 +78,14 @@
       </div>
       <label data-i18n="书稿正文">Manuscript text<textarea name="text" rows="10" required placeholder="Chapter 1: The Tide at Night" data-i18n-placeholder="第一章　潮声入夜"></textarea></label>
       <div class="dialog-actions">
-        <button type="button" data-close data-i18n="取消">Cancel</button>
-        <button class="primary" type="submit" data-i18n="导入书稿">Import manuscript</button>
+        <button type="button" class="action-button" data-close>
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          <span data-i18n="取消">Cancel</span>
+        </button>
+        <button class="action-button primary" type="submit">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <span data-i18n="导入书稿">Import manuscript</span>
+        </button>
       </div>
     </form>
   </dialog>
@@ -90,8 +96,14 @@
       <h2 id="text-required-heading" data-i18n="请先配置文本 API">Set up a text API first</h2>
       <p class="muted" data-i18n="保存通过连接测试的文本 API 后，即可启用高级模式。">Save a text API that passes the connection test to enable advanced mode.</p>
       <div class="dialog-actions">
-        <button value="cancel" data-i18n="取消">Cancel</button>
-        <button type="button" class="primary" id="configure-text-api" data-i18n="去配置文本 API">Go to text API settings</button>
+        <button value="cancel" class="action-button">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          <span data-i18n="取消">Cancel</span>
+        </button>
+        <button type="button" class="action-button primary" id="configure-text-api">
+          <svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+          <span data-i18n="去配置文本 API">Go to text API settings</span>
+        </button>
       </div>
     </form>
   </dialog>

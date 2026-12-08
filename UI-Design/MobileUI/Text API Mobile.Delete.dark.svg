@@ -138,7 +138,9 @@
       <g id="text-api-settings">
         <rect x="16" y="170" width="358" height="114" rx="14" fill="url(#as-surface)" stroke="#45605f"/>
         <text x="32" y="200" font-size="16" fill="#ecf5f2" font-weight="600">文本连接</text>
-        <text x="350" y="200" font-size="14" fill="#9be0be" font-weight="550" text-anchor="end">新建</text>
+        <rect x="289.25" y="180" width="68.75" height="30" rx="15" fill="#30564b"/>
+        <path d="M12 5v14M5 12h14" transform="translate(298.5 187) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="318.5" y="200.25" font-size="14" fill="#a8e7c8" font-weight="600">新建</text>
         <rect x="32" y="215" width="326" height="48" rx="8" fill="#30564b"/>
         <text x="46" y="245" font-size="14" fill="#9be0be" font-weight="560">局域网 Responses</text>
         <text x="346" y="245" font-size="12" fill="#9be0be" font-weight="500" text-anchor="end">使用中</text>
@@ -166,13 +168,16 @@
         <rect x="32" y="784" width="326" height="40" rx="8" fill="#253d41" stroke="#45605f"/>
         <text x="45" y="809" font-size="15" fill="#b0c4c3" font-weight="450">已保存，留空沿用</text>
         <text x="32" y="853" font-size="14" fill="#d4e4e0" font-weight="520">▸ 请求选项</text>
-        <rect x="32" y="871" width="96" height="40" rx="8" fill="#20363a" stroke="#45605f"/>
-        <text x="80.0" y="896.0" font-size="14" fill="#d4e4e0" font-weight="560" text-anchor="middle">测试连接</text>
-        <rect x="139" y="871" width="125" height="40" rx="20" fill="#93d9b6"/>
-        <text x="201.5" y="896.0" font-size="14" fill="#122f28" font-weight="560" text-anchor="middle">保存并选用</text>
+        <rect x="32" y="871" width="98.5" height="40" rx="20" fill="#30564b"/>
+        <path d="m9 8 2.5-2.5a4.2 4.2 0 0 1 6 6L15 14m-6-4-2.5 2.5a4.2 4.2 0 1 0 6 6L15 16m-6.5-.5 7-7" transform="translate(44 883) scale(.67)" fill="none" stroke="#a8e7c8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="63.75" y="896" font-size="13" fill="#a8e7c8" font-weight="600">测试连接</text>
+        <rect x="138.5" y="871" width="111.5" height="40" rx="20" fill="#93d9b6"/>
+        <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(151 883.25) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+        <text x="171.5" y="896" font-size="13" fill="#122f28" font-weight="600">保存并选用</text>
         <a tabindex="-1" id="delete-text-connection" href="Text%20API%20Mobile.Delete.dark.svg" xlink:href="Text%20API%20Mobile.Delete.dark.svg" aria-label="删除连接">
-          <rect x="272" y="871" width="86" height="40" rx="8" fill="#20363a" stroke="#ffb7bf"/>
-          <text x="315" y="896" font-size="14" fill="#ffb7bf" font-weight="580" text-anchor="middle">删除连接</text>
+          <rect x="258" y="871" width="100" height="40" rx="20" fill="#5b333e"/>
+          <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(271 883) scale(.67)" fill="none" stroke="#ffc4cd" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+          <text x="291.5" y="896" font-size="13" fill="#ffc4cd" font-weight="600">删除连接</text>
         </a>
         <text x="32" y="936" font-size="14" fill="#9be0be" font-weight="520">连接测试通过</text>
       </g>
@@ -186,12 +191,14 @@
     <text x="44" y="405" font-size="14" fill="#b0c4c3">Token。此操作无法撤销。</text>
     <text x="44" y="436" font-size="14" fill="#b0c4c3">没有其他可用连接时，高级模式将关闭。</text>
     <a href="Text%20API%20Mobile.dark.svg" xlink:href="Text%20API%20Mobile.dark.svg" aria-label="取消">
-      <rect x="172" y="473" width="66" height="40" rx="8" fill="#20363a" stroke="#45605f"/>
-      <text x="205" y="498" font-size="14" fill="#ecf5f2" font-weight="560" text-anchor="middle">取消</text>
+      <rect x="172" y="473" width="66.75" height="40" rx="20" fill="#344c50"/>
+      <path d="m6 6 12 12M18 6 6 18" transform="translate(180.5 485) scale(.67)" fill="none" stroke="#d9e9e5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="199.5" y="498.25" font-size="14" fill="#d9e9e5" font-weight="600">取消</text>
     </a>
     <g role="button" aria-label="确认删除">
-      <rect x="248" y="473" width="98" height="40" rx="8" fill="#9c4251"/>
-      <text x="297" y="498" font-size="14" fill="#ffffff" font-weight="600" text-anchor="middle">确认删除</text>
+      <rect x="247.75" y="473" width="98.25" height="40" rx="20" fill="#ffb7bf"/>
+      <path d="M4 7h16m-11 0V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5" transform="translate(257.75 485) scale(.67)" fill="none" stroke="#3e1820" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="278.25" y="498.25" font-size="14" fill="#3e1820" font-weight="600">确认删除</text>
     </g>
   </g>
 </svg>

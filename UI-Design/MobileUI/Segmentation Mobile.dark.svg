@@ -169,8 +169,9 @@
       <text x="36" y="682" font-size="14" fill="#b0c4c3" font-weight="450" text-anchor="start">3 字 + 4 字 + 2 字 → 9 字一段</text>
     </g>
     <g role="button" aria-label="保存设置" id="save-settings">
-      <rect x="276" y="715" width="98" height="40" fill="#93d9b6" rx="8"/>
-      <text x="325" y="741" font-size="15" fill="#122f28" font-weight="600" text-anchor="middle">保存设置</text>
+      <rect x="268.75" y="715" width="105.25" height="40" rx="20" fill="#93d9b6"/>
+      <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(280.25 727.25) scale(.67)" fill="none" stroke="#122f28" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
+      <text x="300.75" y="740.75" font-size="15" fill="#122f28" font-weight="600">保存设置</text>
     </g>
   </g>
 </svg>
