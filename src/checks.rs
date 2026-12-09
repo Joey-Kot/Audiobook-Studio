@@ -1282,6 +1282,157 @@ async fn batch_generation_queues_pending_revisions_with_saved_narration() -> Res
 }
 
 #[tokio::test]
+async fn batch_audio_is_available_through_browser_voice_options() -> Result<()> {
+    let requests = Arc::new(AtomicUsize::new(0));
+    let waiting = Arc::new(tokio::sync::Notify::new());
+    let release = Arc::new(tokio::sync::Notify::new());
+    let (vendor, upstream) = serve(Router::new().route(
+        "/audio/speech",
+        post({
+            let (requests, waiting, release) = (requests.clone(), waiting.clone(), release.clone());
+            move |Json(body): Json<Value>| {
+                let (waiting, release) = (waiting.clone(), release.clone());
+                requests.fetch_add(1, Ordering::Relaxed);
+                async move {
+                    if body["input"].as_str().unwrap().contains("等待最后一段") {
+                        waiting.notify_one();
+                        release.notified().await;
+                    }
+                    wave(16_000)
+                }
+            }
+        }),
+    ))
+    .await?;
+    let dir = tempfile::tempdir()?;
+    let (app, server) = run_app(dir.path()).await?;
+    let client = crate::wire::client()?;
+    let engine = json_request(&client, &app, "POST", "/api/engines", json!({
+        "config": {"name":"Fixture","base_url":vendor,"model":"fixture","voice":"reader","speed":true},
+        "tokens": tts_tokens()
+    })).await?;
+    json_request(
+        &client,
+        &app,
+        "PATCH",
+        "/api/settings",
+        json!({
+            "network": {"concurrency_enabled": false}
+        }),
+    )
+    .await?;
+    let book = json_request(&client, &app, "POST", "/api/books", json!({
+        "title": "Batch audio", "text": "第一章 晨光\n清晨的开头。\n\n清晨的结尾。\n第二章 夜色\n夜晚的开头。\n\n等待最后一段。"
+    })).await?;
+    let book_id = book["id"].as_str().unwrap();
+    let chapter_path = |index: usize| {
+        format!(
+            "/api/chapters/{}",
+            book["chapters"][index]["id"].as_str().unwrap()
+        )
+    };
+    let first = chapter_path(0);
+    let second = chapter_path(1);
+    let batch = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("/api/books/{book_id}/generate"),
+        Value::Null,
+    )
+    .await?;
+    assert_eq!(batch["submitted"], 2);
+    tokio::time::timeout(Duration::from_secs(5), waiting.notified()).await?;
+
+    let first_view = json_request(&client, &app, "GET", &first, Value::Null).await?;
+    let second_view = json_request(&client, &app, "GET", &second, Value::Null).await?;
+    assert_eq!(first_view["options"]["speed"], json!(1.0));
+    assert_eq!(first_view["job"]["done"], 2);
+    assert_eq!(second_view["job"]["done"], 1);
+    assert_eq!(second_view["job"]["active"], true);
+
+    // JSON.stringify sends an integral browser number as 1, including for a default of 1.0.
+    let voice = json!({"engine":engine["id"], "options":{"voice":"reader", "speed":1}});
+    let preview = json_request(
+        &client,
+        &app,
+        "POST",
+        &format!("{second}/view"),
+        voice.clone(),
+    )
+    .await?;
+    let export = client
+        .post(format!("{app}{first}/export"))
+        .json(&voice)
+        .send()
+        .await?;
+    assert!(
+        preview["spans"][0]["audio"].is_string() && export.status().is_success(),
+        "batch preview has audio {}, chapter export returned {}",
+        preview["spans"][0]["audio"],
+        export.status(),
+    );
+    assert_eq!(
+        preview["spans"][0]["audio"],
+        second_view["job"]["segments"][0]["audio"]
+    );
+    assert!(preview["spans"][1]["audio"].is_null());
+    let segment = preview["spans"][0]["audio"].as_str().unwrap();
+    let playback = client
+        .get(format!("{app}/api/audio/{segment}"))
+        .header(header::RANGE, "bytes=0-15")
+        .send()
+        .await?;
+    assert_eq!(playback.status(), StatusCode::PARTIAL_CONTENT);
+    assert_eq!(&playback.bytes().await?[..4], b"RIFF");
+
+    let mp3 = export.json::<Value>().await?;
+    let chapter_audio = format!("{app}/api/audio/{}", mp3["id"].as_str().unwrap());
+    let playback = client
+        .get(&chapter_audio)
+        .header(header::RANGE, "bytes=0-15")
+        .send()
+        .await?;
+    assert_eq!(playback.status(), StatusCode::PARTIAL_CONTENT);
+    assert_eq!(playback.headers()[header::CONTENT_TYPE], "audio/mpeg");
+    let download = client
+        .get(format!("{chapter_audio}/download"))
+        .send()
+        .await?
+        .error_for_status()?;
+    assert_eq!(download.headers()[header::CONTENT_TYPE], "audio/mpeg");
+    assert_eq!(audio::format(&download.bytes().await?)?, "mp3");
+    assert_eq!(book_archive(&client, &app, book_id).await?.len(), 1);
+
+    release.notify_one();
+    let done = completed(&client, &app, second_view["job"]["id"].as_str().unwrap()).await?;
+    assert_eq!(done["done"], 2);
+    assert_eq!(book_archive(&client, &app, book_id).await?.len(), 2);
+    assert_eq!(requests.load(Ordering::Relaxed), 4);
+
+    // A newer, manually regenerated segment should be found using the saved default as well.
+    let regenerated = json_request(
+        &client, &app, "POST", &format!("{first}/generate"),
+        json!({"revision": first_view["chapter"]["revision"], "voice": voice, "index": 0, "force": true}),
+    ).await?;
+    let regenerated = completed(&client, &app, regenerated["id"].as_str().unwrap()).await?;
+    let updated = json_request(&client, &app, "GET", &first, Value::Null).await?;
+    assert_ne!(
+        updated["spans"][0]["audio"],
+        first_view["spans"][0]["audio"]
+    );
+    assert_eq!(
+        updated["spans"][0]["audio"],
+        regenerated["segments"][0]["audio"]
+    );
+    assert_eq!(requests.load(Ordering::Relaxed), 5);
+
+    upstream.abort();
+    server.abort();
+    Ok(())
+}
+
+#[tokio::test]
 async fn deleting_engines_updates_inheritance_and_preserves_queued_jobs() -> Result<()> {
     let root = tempfile::tempdir()?;
     let studio = Studio::open(root.path().into())?;
@@ -1915,7 +2066,7 @@ async fn chapter_export_falls_back_to_completed_audio_when_segmentation_exceeds_
     let (app, server) = run_app(dir.path()).await?;
     let client = crate::wire::client()?;
     let engine = json_request(&client, &app, "POST", "/api/engines", json!({
-        "config": {"name": "Fixture", "base_url": vendor, "model": "fixture", "voice": "reader"},
+        "config": {"name": "Fixture", "base_url": vendor, "model": "fixture", "voice": "reader", "speed": true},
         "tokens": tts_tokens()
     })).await?;
     let book = json_request(
@@ -1950,7 +2101,14 @@ async fn chapter_export_falls_back_to_completed_audio_when_segmentation_exceeds_
         .as_str()
         .context("expected a segmentation error")?;
     let export = format!("{path}/export");
-    let artifact = json_request(&client, &app, "POST", &export, Value::Null).await?;
+    let artifact = json_request(
+        &client,
+        &app,
+        "POST",
+        &export,
+        json!({"engine": engine["id"], "options": {"speed": 1}}),
+    )
+    .await?;
     assert!(
         artifact["duration_ms"]
             .as_u64()
@@ -1959,7 +2117,7 @@ async fn chapter_export_falls_back_to_completed_audio_when_segmentation_exceeds_
     let unmatched = client
         .post(format!("{app}{export}"))
         .json(&json!({
-            "engine": engine["id"], "options": {"voice": "another"}
+            "engine": engine["id"], "options": {"speed": 1.25}
         }))
         .send()
         .await?;

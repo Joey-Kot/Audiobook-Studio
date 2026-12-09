@@ -66,6 +66,7 @@ struct Plan {
     text: String,
     engine: Engine,
     options: Options,
+    prior_options: Vec<Options>,
     ranges: Vec<Range<usize>>,
 }
 
@@ -90,23 +91,38 @@ impl Plan {
             ranges.len() <= 20_000,
             "当前章节片段过多，请拆成多章或调整 Provider 的输入上限"
         );
+        // Browser form values can serialize 1.0 as 1. Reuse keys from equivalent saved jobs.
+        let prior_options = if options.values().any(serde_json::Value::is_number) {
+            store::list::<Options>(
+                &studio.db.lock().unwrap(),
+                "SELECT DISTINCT options FROM jobs WHERE chapter = ?1 AND version = ?2 AND options != ?3",
+                params![chapter.id.to_string(), engine.version.to_string(), store::encode(&options)?],
+            )?
+            .into_iter()
+            .filter(|stored| engine.provider.equivalent_options(&options, stored))
+            .collect()
+        } else {
+            Vec::new()
+        };
         Ok(Self {
             chapter,
             text,
             engine,
             options,
+            prior_options,
             ranges,
         })
     }
 
-    fn key(&self, span: &Range<usize>) -> Result<String> {
-        let key = (
-            self.chapter.id,
-            self.engine.version,
-            &self.options,
-            &self.text[span.clone()],
-        );
-        Ok(audio::hash(&serde_json::to_vec(&key)?))
+    fn keys(&self, span: &Range<usize>) -> Result<Vec<String>> {
+        let text = &self.text[span.clone()];
+        std::iter::once(&self.options)
+            .chain(&self.prior_options)
+            .map(|options| {
+                let key = (self.chapter.id, self.engine.version, options, text);
+                Ok(audio::hash(&serde_json::to_vec(&key)?))
+            })
+            .collect()
     }
 
     fn spans(&self, studio: &Studio) -> Result<Vec<Span>> {
@@ -119,7 +135,7 @@ impl Plan {
                 let audio = if silent {
                     None
                 } else {
-                    studio.cached(&self.key(span)?)?.map(|file| file.id)
+                    studio.cached(&self.keys(span)?)?.map(|(_, file)| file.id)
                 };
                 Ok(Span {
                     index,
@@ -139,7 +155,7 @@ impl Plan {
             if self.text[span.clone()].trim().is_empty() {
                 continue;
             }
-            let Some(file) = studio.cached(&self.key(span)?)? else {
+            let Some((_, file)) = studio.cached(&self.keys(span)?)? else {
                 return Ok(None);
             };
             files.push(file);
@@ -240,8 +256,8 @@ pub fn enqueue(
 struct PendingSegment {
     index: usize,
     range: Range<usize>,
-    key: String,
-    cached: Option<Audio>,
+    keys: Vec<String>,
+    cached: Option<(String, Audio)>,
     silent: bool,
 }
 
@@ -258,17 +274,17 @@ impl PreparedJob {
             if index.is_some_and(|index| index != position) {
                 continue;
             }
-            let key = plan.key(range)?;
+            let keys = plan.keys(range)?;
             let silent = plan.text[range.clone()].trim().is_empty();
             let cached = if force || silent {
                 None
             } else {
-                studio.cached(&key)?
+                studio.cached(&keys)?
             };
             segments.push(PendingSegment {
                 index: position,
                 range: range.clone(),
-                key,
+                keys,
                 cached,
                 silent,
             });
@@ -314,16 +330,16 @@ impl PreparedJob {
         for PendingSegment {
             index,
             range,
-            key,
+            keys,
             cached,
             silent,
         } in segments
         {
             if cached.is_none() && !silent {
                 let unknown: bool = db.query_row(
-                    "SELECT EXISTS(SELECT 1 FROM segments WHERE cache_key = ?1
-                    AND state = 'unknown')",
-                    [&key],
+                    "SELECT EXISTS(SELECT 1 FROM segments WHERE state = 'unknown'
+                    AND cache_key IN (SELECT value FROM json_each(?1)))",
+                    [store::encode(&keys)?],
                     |row| row.get(0),
                 )?;
                 ensure!(!unknown, "{UNKNOWN_RESULT}");
@@ -335,10 +351,11 @@ impl PreparedJob {
             } else {
                 "queued"
             };
+            let key = cached.as_ref().map_or(&keys[0], |(key, _)| key);
             db.execute("INSERT INTO segments (job, idx, start, end, segment, attempt, cache_key, state, audio)
                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)", params![job,
-                index, range.start, range.end, location_id(&key)?,
-                Uuid::new_v4().to_string(), key, state, cached.map(|audio| audio.id.to_string())])?;
+                index, range.start, range.end, location_id(key)?, Uuid::new_v4().to_string(),
+                key, state, cached.as_ref().map(|(_, audio)| audio.id.to_string())])?;
         }
         Ok(job_id)
     }
@@ -550,15 +567,14 @@ pub async fn export(studio: &Studio, chapter: Uuid, voice: Option<&Voice>) -> Re
     let chapter = studio.chapter(chapter)?;
     let (engine, supplied) = studio.voice(&chapter, voice)?.context("请先选择语音引擎")?;
     let options = engine.provider.options(&supplied)?;
-    let version = engine.version;
-    let plan = Plan::build(studio, chapter.clone(), engine, options.clone());
+    let plan = Plan::build(studio, chapter.clone(), engine.clone(), options.clone());
     let current = match &plan {
         Ok(plan) => plan.files(studio)?,
         Err(_) => None,
     };
     let files = if let Some(files) = current {
         files
-    } else if let Some(files) = finished_files(studio, &chapter, Some((version, &options)))? {
+    } else if let Some(files) = finished_files(studio, &chapter, Some((&engine, &options)))? {
         files
     } else {
         plan?;
@@ -573,17 +589,14 @@ pub async fn export(studio: &Studio, chapter: Uuid, voice: Option<&Voice>) -> Re
 fn finished_files(
     studio: &Studio,
     chapter: &Chapter,
-    voice: Option<(Uuid, &Options)>,
+    voice: Option<(&Engine, &Options)>,
 ) -> Result<Option<Vec<Audio>>> {
-    let (version, options) = match voice {
-        Some((version, options)) => (Some(version.to_string()), Some(store::encode(options)?)),
-        None => (None, None),
-    };
-    let candidates: Vec<String> = {
+    let version = voice.map(|(engine, _)| engine.version.to_string());
+    let candidates: Vec<(String, String)> = {
         let db = studio.db.lock().unwrap();
         let mut statement = db.prepare(
-            "SELECT j.id FROM jobs j WHERE j.chapter = ?1 AND j.revision = ?2 AND j.whole = 1
-             AND (?3 IS NULL OR (j.version = ?3 AND j.options = ?4))
+            "SELECT j.id, j.options FROM jobs j WHERE j.chapter = ?1 AND j.revision = ?2 AND j.whole = 1
+             AND (?3 IS NULL OR j.version = ?3)
              AND NOT EXISTS(SELECT 1 FROM segments s WHERE s.job = j.id AND s.state NOT IN ('done', 'skipped'))
              ORDER BY j.rowid DESC",
         )?;
@@ -593,13 +606,19 @@ fn finished_files(
                     chapter.id.to_string(),
                     chapter.revision.to_string(),
                     version,
-                    options
                 ],
-                |row| row.get(0),
+                |row| Ok((row.get(0)?, row.get(1)?)),
             )?
             .collect::<rusqlite::Result<_>>()?
     };
-    for job in candidates {
+    for (job, stored) in candidates {
+        if let Some((engine, options)) = voice
+            && !engine
+                .provider
+                .equivalent_options(options, &serde_json::from_str(&stored)?)
+        {
+            continue;
+        }
         let keys: Vec<String> = {
             let db = studio.db.lock().unwrap();
             let mut statement = db.prepare(
@@ -611,7 +630,7 @@ fn finished_files(
         };
         let mut files = Vec::with_capacity(keys.len());
         for key in &keys {
-            let Some(file) = studio.cached(key)? else {
+            let Some((_, file)) = studio.cached(std::slice::from_ref(key))? else {
                 break;
             };
             files.push(file);

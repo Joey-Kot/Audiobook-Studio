@@ -586,6 +586,22 @@ impl OptionDef {
     }
 }
 
+fn whole_number(value: &Value) -> Option<i128> {
+    if let Some(value) = value.as_u64() {
+        return Some(i128::from(value));
+    }
+    if let Some(value) = value.as_i64() {
+        return Some(i128::from(value));
+    }
+    let value = value.as_f64()?;
+    // Compare within the JSON integer range without rounding existing integers to f64.
+    if (i64::MIN as f64..u64::MAX as f64).contains(&value) && value.fract() == 0.0 {
+        Some(value as i128)
+    } else {
+        None
+    }
+}
+
 impl Provider {
     pub fn validate(&self) -> Result<()> {
         ensure!(
@@ -1058,6 +1074,21 @@ impl Provider {
             request.resolved_url(&effective)?;
         }
         Ok(effective)
+    }
+
+    pub(crate) fn equivalent_options(&self, left: &Options, right: &Options) -> bool {
+        left.len() == right.len()
+            && left.iter().all(|(key, value)| {
+                right.get(key).is_some_and(|other| {
+                    value == other
+                        || self
+                            .options
+                            .get(key)
+                            .is_some_and(|spec| matches!(spec.kind, OptionType::Number))
+                            && whole_number(value)
+                                .is_some_and(|whole| whole_number(other) == Some(whole))
+                })
+            })
     }
 }
 

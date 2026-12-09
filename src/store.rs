@@ -530,16 +530,17 @@ impl Studio {
         )
     }
 
-    pub fn cached(&self, key: &str) -> Result<Option<Audio>> {
-        let items: Vec<Audio> = list(
+    pub fn cached(&self, keys: &[String]) -> Result<Option<(String, Audio)>> {
+        let items: Vec<(String, Audio)> = list(
             &self.db.lock().unwrap(),
-            "SELECT doc FROM audio WHERE cache_key = ?1
+            "SELECT json_array(cache_key, json(doc)) FROM audio
+            WHERE cache_key IN (SELECT value FROM json_each(?1))
             ORDER BY rowid DESC LIMIT 10",
-            [key],
+            [encode(&keys)?],
         )?;
         Ok(items
             .into_iter()
-            .find(|audio| audio::intact(&self.root, audio)))
+            .find(|(_, audio)| audio::intact(&self.root, audio)))
     }
 
     pub fn save_artifact(&self, artifact: &Audio) -> Result<()> {
