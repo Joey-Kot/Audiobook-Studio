@@ -241,7 +241,7 @@ fn filename_title(title: &str, fallback: &str) -> String {
 }
 
 pub fn chapter_filename(position: usize, title: &str) -> String {
-    format!("{:03}-{}.mp3", position + 1, filename_title(title, "章节"))
+    format!("{:04}-{}.mp3", position + 1, filename_title(title, "章节"))
 }
 
 pub fn bundle_filename(title: &str) -> String {

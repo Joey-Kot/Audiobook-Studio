@@ -12,6 +12,8 @@ use uuid::Uuid;
 
 mod chapters;
 
+pub const MAX_TEXT_BYTES: usize = 30 * 1024 * 1024;
+
 const DELETED_BOOK_PREFIX: &str = ".deleted-";
 // Both the library count and batch generation use completion for the current manuscript revision.
 pub(crate) const CHAPTER_COMPLETE: &str = "EXISTS(
@@ -92,8 +94,8 @@ pub fn title(value: &str) -> Result<String> {
 
 fn content(text: &str) -> Result<()> {
     ensure!(
-        !text.trim().is_empty() && text.len() <= 6 * 1024 * 1024,
-        "正文不能为空且须小于 6 MiB"
+        !text.trim().is_empty() && text.len() <= MAX_TEXT_BYTES,
+        "正文不能为空且须小于 30 MiB"
     );
     ensure!(!text.contains('\0'), "正文包含无效的 NUL 字符");
     Ok(())
@@ -558,7 +560,7 @@ impl Default for Segmentation {
             max_enabled: true,
             max_chars: 1_000,
             merge_enabled: true,
-            short_chars: 5,
+            short_chars: 100,
         }
     }
 }

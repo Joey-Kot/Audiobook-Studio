@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="1030" viewBox="0 0 390 1030" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="1161" viewBox="0 0 390 1161" role="img" aria-labelledby="screen-title screen-description" font-family="Rubik, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" xml:lang="zh-CN" data-design="v2">
   <title id="screen-title">Audiobook Studio · 网络</title>
-  <desc id="screen-description">网络设置包含并发、HTTP/2、SSL 验证、超时和指数退避重试。</desc>
+  <desc id="screen-description">网络设置包含并发、请求最短间隔、HTTP/2、SSL 验证、超时和指数退避重试。</desc>
   <defs>
     <linearGradient id="as-background" x1="0" y1="0" x2=".12" y2="1">
       <stop offset="0" stop-color="#bed6df"/>
@@ -40,9 +40,9 @@
       a:focus-visible &gt; rect:first-of-type { stroke: #216450; stroke-width: 1.7; }
     </style>
   </defs>
-  <rect x="0" y="0" width="390" height="1030" fill="url(#as-background)"/>
-  <rect x="0" y="0" width="390" height="1030" fill="url(#as-air)" pointer-events="none"/>
-  <rect x="0" y="0" width="390" height="1030" fill="url(#as-warm)" pointer-events="none"/>
+  <rect x="0" y="0" width="390" height="1161" fill="url(#as-background)"/>
+  <rect x="0" y="0" width="390" height="1161" fill="url(#as-air)" pointer-events="none"/>
+  <rect x="0" y="0" width="390" height="1161" fill="url(#as-warm)" pointer-events="none"/>
   <g id="top-navigation">
     <rect x="0" y="0" width="390" height="104" fill="#e5f4f4" fill-opacity=".22"/>
     <path d="M0 103.5H390" fill="none" stroke="#c0d1cf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
@@ -135,7 +135,7 @@
   </g>
   <g id="settings-content" role="group" aria-label="网络设置">
     <g id="network-connection">
-      <rect x="16" y="257" width="358" height="320" fill="url(#as-surface)" rx="14" stroke="#c0d1cf"/>
+      <rect x="16" y="257" width="358" height="451" fill="url(#as-surface)" rx="14" stroke="#c0d1cf"/>
       <text x="36" y="294" font-size="19" fill="#1a3135" font-weight="620" text-anchor="start">连接与并发</text>
       <text x="36" y="333" font-size="15" fill="#1a3135" font-weight="570" text-anchor="start">请求并发</text>
       <g role="switch" aria-label="请求并发" aria-checked="true">
@@ -148,20 +148,30 @@
         <text x="49" y="401" font-size="16" fill="#1a3135" font-weight="450" text-anchor="start">10</text>
       </g>
       <text x="36" y="438" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">关闭后逐个发送。引擎设有上限时也会生效。</text>
-      <path d="M36 458H354" fill="none" stroke="#ceddd7"/>
-      <text x="36" y="491" font-size="15" fill="#1a3135" font-weight="570" text-anchor="start">HTTP/2</text>
-      <g role="switch" aria-label="HTTP/2" aria-checked="true">
-        <rect x="320" y="475" width="34" height="20" fill="#256d57" rx="10"/>
-        <circle cx="344" cy="485" r="7" fill="#ffffff"/>
+      <g role="spinbutton" aria-label="请求最短间隔" aria-valuenow="300" aria-valuemin="0" aria-disabled="false">
+        <text x="36" y="469" font-size="14" fill="#345054" font-weight="550" text-anchor="start">请求最短间隔</text>
+        <rect x="36" y="479" width="160" height="42" fill="#f3f8f6" rx="8" stroke="#c0d1cf"/>
+        <text x="49" y="506" font-size="16" fill="#1a3135" font-weight="450" text-anchor="start">300</text>
+        <text x="184" y="505" font-size="14" fill="#465e63" font-weight="450" text-anchor="end">毫秒</text>
       </g>
-      <path d="M36 511H354" fill="none" stroke="#ceddd7"/>
-      <text x="36" y="545" font-size="15" fill="#1a3135" font-weight="570" text-anchor="start">SSL 验证</text>
-      <g role="switch" aria-label="SSL 验证" aria-checked="true">
-        <rect x="320" y="529" width="34" height="20" fill="#256d57" rx="10"/>
-        <circle cx="344" cy="539" r="7" fill="#ffffff"/>
+      <text x="36" y="543" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">全局相邻两次请求的发起间隔，</text>
+      <text x="36" y="564" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">设为 0 不限制。</text>
+      <g transform="translate(0 131)">
+        <path d="M36 458H354" fill="none" stroke="#ceddd7"/>
+        <text x="36" y="491" font-size="15" fill="#1a3135" font-weight="570" text-anchor="start">HTTP/2</text>
+        <g role="switch" aria-label="HTTP/2" aria-checked="true">
+          <rect x="320" y="475" width="34" height="20" fill="#256d57" rx="10"/>
+          <circle cx="344" cy="485" r="7" fill="#ffffff"/>
+        </g>
+        <path d="M36 511H354" fill="none" stroke="#ceddd7"/>
+        <text x="36" y="545" font-size="15" fill="#1a3135" font-weight="570" text-anchor="start">SSL 验证</text>
+        <g role="switch" aria-label="SSL 验证" aria-checked="true">
+          <rect x="320" y="529" width="34" height="20" fill="#256d57" rx="10"/>
+          <circle cx="344" cy="539" r="7" fill="#ffffff"/>
+        </g>
       </g>
     </g>
-    <g id="network-timeout-and-retry">
+    <g id="network-timeout-and-retry" transform="translate(0 131)">
       <rect x="16" y="593" width="358" height="349" fill="url(#as-surface)" rx="14" stroke="#c0d1cf"/>
       <text x="36" y="630" font-size="19" fill="#1a3135" font-weight="620" text-anchor="start">超时与重试</text>
       <text x="36" y="669" font-size="15" fill="#1a3135" font-weight="570" text-anchor="start">请求超时</text>
@@ -195,7 +205,7 @@
       </g>
       <text x="36" y="914" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">首次按此延迟等待，之后按指数退避增加。</text>
     </g>
-    <g role="button" aria-label="保存设置" id="save-settings">
+    <g role="button" aria-label="保存设置" id="save-settings" transform="translate(0 131)">
       <rect x="268.75" y="958" width="105.25" height="40" rx="20" fill="#256d57"/>
       <path d="m4.5 12 4.6 4.6L19.5 6.5" transform="translate(280.25 970.25) scale(.67)" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>
       <text x="300.75" y="983.75" font-size="15" fill="#ffffff" font-weight="600">保存设置</text>

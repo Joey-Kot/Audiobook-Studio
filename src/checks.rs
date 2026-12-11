@@ -61,7 +61,13 @@ async fn embedded_audio_validates_input_and_exports_mixed_sample_rates() -> Resu
 
     let first = audio::save(&root, "audio/first", Uuid::new_v4(), wave(16_000)).await?;
     let second = audio::save(&root, "audio/second", Uuid::new_v4(), wave(24_000)).await?;
-    let mp3 = audio::export(&root, Uuid::new_v4(), "001-第一章.mp3", vec![first, second]).await?;
+    let mp3 = audio::export(
+        &root,
+        Uuid::new_v4(),
+        "0001-第一章.mp3",
+        vec![first, second],
+    )
+    .await?;
     assert!(audio::intact(&root, &mp3));
     assert!(
         (165..=169).contains(&mp3.duration_ms),
@@ -77,7 +83,7 @@ async fn book_archive_streams_chapters_and_publishes_only_after_success() -> Res
     let root = dir.path();
     let source = audio::save(root, "audio/chapter", Uuid::new_v4(), wave(16_000)).await?;
     let chapters: Vec<_> = (1..=80)
-        .map(|n| (format!("{n:03}.mp3"), vec![source.clone()]))
+        .map(|n| (format!("{n:04}.mp3"), vec![source.clone()]))
         .collect();
     let destination = root.join("book.zip");
     audio::bundle(root, destination.clone(), chapters).await?;
@@ -86,7 +92,7 @@ async fn book_archive_streams_chapters_and_publishes_only_after_success() -> Res
     assert_eq!(zip.len(), 80);
     for index in 0..zip.len() {
         let mut entry = zip.by_index(index)?;
-        assert_eq!(entry.name(), format!("{:03}.mp3", index + 1));
+        assert_eq!(entry.name(), format!("{:04}.mp3", index + 1));
         let mut encoded = Vec::new();
         entry.read_to_end(&mut encoded)?;
         assert_eq!(audio::format(&encoded)?, "mp3");
@@ -96,8 +102,8 @@ async fn book_archive_streams_chapters_and_publishes_only_after_success() -> Res
         ..source.clone()
     };
     let broken = vec![
-        ("001.mp3".into(), vec![source]),
-        ("002.mp3".into(), vec![missing]),
+        ("0001.mp3".into(), vec![source]),
+        ("0002.mp3".into(), vec![missing]),
     ];
     assert!(
         audio::bundle(root, destination.clone(), broken)
@@ -375,7 +381,9 @@ async fn audiobook_and_generator_through_http() -> Result<()> {
     let vendor_task = tokio::spawn(async move {
         let _ = axum::serve(upstream, stub).await;
     });
-    let (app, server) = run_app(root.path()).await?;
+    let studio = Studio::open(root.path().into())?;
+    studio.update_settings(|settings| settings.segmentation.short_chars = 5)?;
+    let (app, server) = run_studio(studio).await?;
     let client = crate::wire::client()?;
     let shell = client.get(&app).send().await?;
     assert_eq!(shell.status(), StatusCode::OK);
@@ -457,7 +465,7 @@ async fn audiobook_and_generator_through_http() -> Result<()> {
     assert_eq!(vendor.requests.lock().unwrap().len(), initial + 2);
     let partial = book_archive(&client, &app, id).await?;
     assert_eq!(partial.len(), 1);
-    assert!(partial[0].starts_with("001-") && partial[0].ends_with(".mp3"));
+    assert!(partial[0].starts_with("0001-") && partial[0].ends_with(".mp3"));
     let previous_export = json_request(
         &client,
         &app,
@@ -554,7 +562,7 @@ async fn audiobook_and_generator_through_http() -> Result<()> {
     let before_export = vendor.requests.lock().unwrap().len();
     let all = book_archive(&client, &app, id).await?;
     assert_eq!(all.len(), 2);
-    assert!(all[0].starts_with("001-") && all[1].starts_with("002-"));
+    assert!(all[0].starts_with("0001-") && all[1].starts_with("0002-"));
     json_request(
         &client,
         &app,
@@ -1305,7 +1313,9 @@ async fn batch_audio_is_available_through_browser_voice_options() -> Result<()> 
     ))
     .await?;
     let dir = tempfile::tempdir()?;
-    let (app, server) = run_app(dir.path()).await?;
+    let studio = Studio::open(dir.path().into())?;
+    studio.update_settings(|settings| settings.segmentation.short_chars = 5)?;
+    let (app, server) = run_studio(studio).await?;
     let client = crate::wire::client()?;
     let engine = json_request(&client, &app, "POST", "/api/engines", json!({
         "config": {"name":"Fixture","base_url":vendor,"model":"fixture","voice":"reader","speed":true},
@@ -2023,7 +2033,9 @@ async fn chapter_reuses_audio_for_identical_segments_in_the_same_job() -> Result
     ))
     .await?;
     let dir = tempfile::tempdir()?;
-    let (app, server) = run_app(dir.path()).await?;
+    let studio = Studio::open(dir.path().into())?;
+    studio.update_settings(|settings| settings.segmentation.short_chars = 5)?;
+    let (app, server) = run_studio(studio).await?;
     let client = crate::wire::client()?;
     json_request(&client, &app, "POST", "/api/engines", json!({
         "config": {"name": "Fixture", "base_url": vendor, "model": "fixture", "voice": "reader"},
@@ -2147,7 +2159,9 @@ async fn duplicate_segments_wait_for_confirmation_when_a_result_is_unknown() -> 
     ))
     .await?;
     let dir = tempfile::tempdir()?;
-    let (app, server) = run_app(dir.path()).await?;
+    let studio = Studio::open(dir.path().into())?;
+    studio.update_settings(|settings| settings.segmentation.short_chars = 5)?;
+    let (app, server) = run_studio(studio).await?;
     let client = crate::wire::client()?;
     json_request(&client, &app, "POST", "/api/engines", json!({
         "config": {"name": "Fixture", "base_url": vendor, "model": "fixture", "voice": "reader"},
@@ -2660,7 +2674,14 @@ async fn websocket_control_binary_and_terminal_events() -> Result<()> {
             "input":[{"text":{"$input":"segment_text"}}],"finish":[{"event":"finish"}],"binary_audio":true},
         "response":{"audio":{"decode":"raw","format":"wav"},"complete":{"pointer":"/event","equals":"complete"}}
     }))?;
-    let result = Executor::new()?
+    let executor = Executor::configured(crate::wire::NetworkSettings {
+        request_interval_ms: 1_500,
+        timeout_seconds: 1,
+        ..Default::default()
+    })?;
+    // Queue the handshake longer than its execution timeout without consuming that timeout.
+    executor.request_pacer.wait().await;
+    let result = executor
         .synthesize(
             &engine,
             RequestContext {
@@ -2703,8 +2724,13 @@ fn segmentation_joins_short_runs_and_prefers_sentence_boundaries() -> Result<()>
     };
     let input = "甲乙丙\n\n一二三四\n\n东西\n\n刚好有五字\n\n又很短\n\n段落";
     let defaults = Segmentation::default();
+    assert_eq!(parts(input, defaults, 1000)?, [input]);
+    let short = Segmentation {
+        short_chars: 5,
+        ..defaults
+    };
     assert_eq!(
-        parts(input, defaults, 1000)?,
+        parts(input, short, 1000)?,
         [
             "甲乙丙\n\n一二三四\n\n东西\n\n",
             "刚好有五字\n\n",
@@ -2811,7 +2837,11 @@ async fn advanced_provider_uses_network_concurrency_after_upgrade() -> Result<()
         )?)?)
     };
     let studio = Studio::open(root.path().to_owned())?;
-    studio.update_settings(|settings| settings.advanced = true)?;
+    studio.update_settings(|settings| {
+        settings.advanced = true;
+        settings.segmentation.short_chars = 5;
+        settings.network.request_interval_ms = 0;
+    })?;
     for engine in [&legacy, &capped] {
         studio.save_engine(engine, &Default::default())?;
     }
@@ -2894,6 +2924,212 @@ async fn advanced_provider_uses_network_concurrency_after_upgrade() -> Result<()
 }
 
 #[tokio::test]
+async fn synthesis_queue_wait_does_not_consume_workflow_timeout() -> Result<()> {
+    let arrivals = Arc::new(Mutex::new(Vec::<Instant>::new()));
+    let (vendor, fixture) = serve(Router::new().route(
+        "/speech",
+        post({
+            let arrivals = arrivals.clone();
+            move || {
+                arrivals.lock().unwrap().push(Instant::now());
+                async { wave(16_000) }
+            }
+        }),
+    ))
+    .await?;
+    let engine = engine(json!({
+        "schema_version": 1, "name": "Queued synthesis", "transport": "http",
+        "timeout_seconds": 5,
+        "request": {"method": "POST", "url": format!("{vendor}/speech")},
+        "response": {"audio": {"decode": "raw"}}
+    }))?;
+    let executor = Executor::configured(crate::wire::NetworkSettings {
+        request_interval_ms: 3_000,
+        ..Default::default()
+    })?;
+    let options = Options::new();
+    let tokens = Default::default();
+    let started = Instant::now();
+    let requests = (0..3).map(|_| {
+        executor.synthesize(
+            &engine,
+            RequestContext {
+                text: "Queued synthesis.",
+                options: &options,
+                tokens: &tokens,
+                id: "queued-synthesis",
+                resume: None,
+            },
+            |_| Ok(()),
+        )
+    });
+    let results = tokio::time::timeout(
+        Duration::from_secs(12),
+        futures_util::future::try_join_all(requests),
+    )
+    .await??;
+    assert!(results.iter().all(|bytes| *bytes == wave(16_000)));
+    let times = arrivals.lock().unwrap();
+    assert_eq!(times.len(), 3);
+    assert!(times[2] - started >= Duration::from_secs(6));
+    fixture.abort();
+    Ok(())
+}
+
+#[tokio::test]
+async fn authentication_and_preparation_pacing_preserve_workflow_timeout() -> Result<()> {
+    let requests = Arc::new(Mutex::new(Vec::<&'static str>::new()));
+    let (vendor, fixture) = serve(
+        Router::new()
+            .route(
+                "/token",
+                post({
+                    let requests = requests.clone();
+                    move || {
+                        requests.lock().unwrap().push("token");
+                        async {
+                            Json(
+                                json!({"access_token": "fixture-access-token", "expires_in": 3600}),
+                            )
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/prepare",
+                get({
+                    let requests = requests.clone();
+                    move |headers: HeaderMap| {
+                        assert_eq!(
+                            headers[header::AUTHORIZATION],
+                            "Bearer fixture-access-token"
+                        );
+                        requests.lock().unwrap().push("prepare");
+                        async { Json(json!({})) }
+                    }
+                }),
+            )
+            .route(
+                "/speech",
+                post({
+                    let requests = requests.clone();
+                    move |headers: HeaderMap| {
+                        assert_eq!(
+                            headers[header::AUTHORIZATION],
+                            "Bearer fixture-access-token"
+                        );
+                        requests.lock().unwrap().push("speech");
+                        async { wave(16_000) }
+                    }
+                }),
+            ),
+    )
+    .await?;
+    let engine = engine(json!({
+        "schema_version": 1, "name": "Prepared synthesis", "transport": "http",
+        "timeout_seconds": 5,
+        "auth": {"kind": "o_auth_client", "token_url": format!("{vendor}/token"),
+            "client_id": "fixture", "credential_ref": "api_key"},
+        "prepare": [{"request": {"method": "GET", "url": format!("{vendor}/prepare")}, "output": {}}],
+        "request": {"method": "POST", "url": format!("{vendor}/speech")},
+        "response": {"audio": {"decode": "raw"}}
+    }))?;
+    let executor = Executor::configured(crate::wire::NetworkSettings {
+        request_interval_ms: 3_000,
+        ..Default::default()
+    })?;
+    let result = tokio::time::timeout(
+        Duration::from_secs(12),
+        executor.synthesize(
+            &engine,
+            RequestContext {
+                text: "Prepared synthesis.",
+                options: &Options::new(),
+                tokens: &tts_tokens(),
+                id: "prepared-synthesis",
+                resume: None,
+            },
+            |_| Ok(()),
+        ),
+    )
+    .await??;
+    assert_eq!(result, wave(16_000));
+    assert_eq!(*requests.lock().unwrap(), ["token", "prepare", "speech"]);
+    fixture.abort();
+    Ok(())
+}
+
+#[tokio::test]
+async fn global_request_interval_spaces_starts_and_updates_waiting_requests() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    // Old network settings acquire the new default without losing saved preferences.
+    std::fs::write(
+        root.path().join("settings.json"),
+        br#"{"network":{"http2":false}}"#,
+    )?;
+    let studio = Studio::open(root.path().into())?;
+    assert_eq!(studio.settings().network.request_interval_ms, 300);
+    assert!(!studio.settings().network.http2);
+    let arrivals = Arc::new(Mutex::new(Vec::<Instant>::new()));
+    let gate = Arc::new(tokio::sync::Semaphore::new(0));
+    let (vendor, fixture) = serve(Router::new().route(
+        "/request",
+        get({
+            let (arrivals, gate) = (arrivals.clone(), gate.clone());
+            move || {
+                let (arrivals, gate) = (arrivals.clone(), gate.clone());
+                async move {
+                    arrivals.lock().unwrap().push(Instant::now());
+                    gate.acquire().await.unwrap().forget();
+                    "ok"
+                }
+            }
+        }),
+    ))
+    .await?;
+    let send = |executor: Executor| {
+        let url = format!("{vendor}/request");
+        tokio::spawn(async move { executor.send(executor.client.get(url), false).await })
+    };
+    let old = studio.executor();
+    let mut requests = (0..3).map(|_| send(studio.executor())).collect::<Vec<_>>();
+    let wait_for = async |count| {
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while arrivals.lock().unwrap().len() < count {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+    };
+    wait_for(3).await?;
+    // All three reached the vendor before any completed, but their starts were paced.
+    let times = arrivals.lock().unwrap().clone();
+    for pair in times.windows(2) {
+        assert!(pair[1] - pair[0] >= Duration::from_millis(280), "{times:?}");
+    }
+
+    studio.update_settings(|settings| settings.network.request_interval_ms = 60_000)?;
+    requests.push(send(old.clone()));
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(arrivals.lock().unwrap().len(), 3);
+    studio.update_settings(|settings| {
+        settings.network.http2 = true;
+        settings.network.request_interval_ms = 0;
+    })?;
+    requests.push(send(studio.executor()));
+    // Changing clients must preserve the shared gate and wake old waiters immediately.
+    tokio::time::timeout(Duration::from_millis(500), wait_for(5)).await??;
+    gate.add_permits(5);
+    for request in requests {
+        assert!(request.await??.status().is_success());
+    }
+    let saved: Value = serde_json::from_slice(&std::fs::read(root.path().join("settings.json"))?)?;
+    assert_eq!(saved["network"]["request_interval_ms"], 0);
+    fixture.abort();
+    Ok(())
+}
+
+#[tokio::test]
 async fn network_settings_control_dispatch_retry_and_timeout() -> Result<()> {
     let root = tempfile::tempdir()?;
     std::fs::write(root.path().join("settings.json"), br#"{"theme":"light"}"#)?;
@@ -2934,11 +3170,11 @@ async fn network_settings_control_dispatch_retry_and_timeout() -> Result<()> {
             .clone();
     assert_eq!(
         prefs["segmentation"],
-        json!({"max_enabled":true,"max_chars":1000,"merge_enabled":true,"short_chars":5})
+        json!({"max_enabled":true,"max_chars":1000,"merge_enabled":true,"short_chars":100})
     );
     assert_eq!(
         prefs["network"],
-        json!({"concurrency_enabled":true,"concurrency":10,"http2":true,"ssl_verify":true,
+        json!({"concurrency_enabled":true,"concurrency":10,"request_interval_ms":300,"http2":true,"ssl_verify":true,
         "timeout_enabled":true,"timeout_seconds":120,"retry_enabled":false,"max_retries":3,"retry_delay_seconds":0.5})
     );
     json_request(&client, &app, "POST", "/api/engines", json!({
@@ -2946,6 +3182,9 @@ async fn network_settings_control_dispatch_retry_and_timeout() -> Result<()> {
     })).await?;
     prefs = json_request(&client, &app, "GET", "/api/settings", Value::Null).await?["preferences"]
         .clone();
+    prefs["segmentation"]["merge_enabled"] = json!(false);
+    prefs["network"]["request_interval_ms"] = json!(0);
+    json_request(&client, &app, "PUT", "/api/settings", prefs.clone()).await?;
     let generate = async |text: String| {
         let book = json_request(
             &client,
@@ -3181,7 +3420,10 @@ fn retry_reuses_uncertain_attempt_ids() -> Result<()> {
         openai: Some(config),
     };
     studio.save_engine(&engine, &Default::default())?;
-    studio.update_settings(|settings| settings.default_engine = Some(engine.id))?;
+    studio.update_settings(|settings| {
+        settings.default_engine = Some(engine.id);
+        settings.segmentation.short_chars = 5;
+    })?;
     let book = studio.import(
         "Sample",
         "First paragraph.\n\nSecond paragraph.",
@@ -3242,7 +3484,10 @@ async fn restart_recovers_published_audio_and_keeps_unknown_charge_pending() -> 
         openai: Some(config),
     };
     studio.save_engine(&engine, &Default::default())?;
-    studio.update_settings(|settings| settings.default_engine = Some(engine.id))?;
+    studio.update_settings(|settings| {
+        settings.default_engine = Some(engine.id);
+        settings.segmentation.short_chars = 5;
+    })?;
     let book = studio.import(
         "恢复任务",
         "第一章 暮色\n\n书页响了。\n\n闹钟响了。",

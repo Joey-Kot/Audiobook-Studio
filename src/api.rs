@@ -1,6 +1,6 @@
 use crate::{
     audio::{self, Audio},
-    books::{BookCleanupFailed, ChapterInput, ChapterTitles, Voice},
+    books::{self, BookCleanupFailed, ChapterInput, ChapterTitles, Voice},
     credentials::{Binding, Tokens},
     jobs,
     provider::{self, Engine, OpenAi, Options, RequestContext},
@@ -121,6 +121,8 @@ pub async fn serve(listener: TcpListener, studio: App) -> std::io::Result<()> {
 }
 
 fn router(studio: App) -> Router {
+    // JSON escaping can expand each manuscript byte to six bytes, plus request metadata.
+    let manuscript_limit = DefaultBodyLimit::max(books::MAX_TEXT_BYTES * 6 + 1024 * 1024);
     Router::new()
         .route(
             "/",
@@ -172,15 +174,24 @@ fn router(studio: App) -> Router {
             "/api/settings",
             get(settings).put(save_settings).patch(patch_settings),
         )
-        .route("/api/books", get(library).post(import))
+        .route(
+            "/api/books",
+            get(library).post(import).layer(manuscript_limit),
+        )
         .route("/api/books/{id}", get(book).delete(delete_book))
         .route("/api/books/{id}/source", get(source))
         .route("/api/books/{id}/generate", post(generate_book))
         .route("/api/books/{id}/export", post(export_book))
         .route("/api/books/{id}/exports/{archive}", get(download_book))
-        .route("/api/books/{id}/chapters", put(structure))
+        .route(
+            "/api/books/{id}/chapters",
+            put(structure).layer(manuscript_limit),
+        )
         .route("/api/books/{id}/voice", put(book_voice))
-        .route("/api/chapters/{id}", get(chapter).put(edit))
+        .route(
+            "/api/chapters/{id}",
+            get(chapter).put(edit).layer(manuscript_limit),
+        )
         .route("/api/chapters/{id}/view", post(chapter_voice_view))
         .route("/api/chapters/{id}/job", get(chapter_job))
         .route("/api/chapters/{id}/voice", put(chapter_voice))

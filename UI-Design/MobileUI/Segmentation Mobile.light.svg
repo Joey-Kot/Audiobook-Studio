@@ -158,15 +158,15 @@
         <rect x="320" y="505" width="34" height="20" fill="#256d57" rx="10"/>
         <circle cx="344" cy="515" r="7" fill="#ffffff"/>
       </g>
-      <g role="spinbutton" aria-label="短段阈值" aria-valuenow="5" aria-disabled="false">
+      <g role="spinbutton" aria-label="短段阈值" aria-valuenow="100" aria-disabled="false">
         <text x="36" y="563" font-size="14" fill="#345054" font-weight="550" text-anchor="start">短段阈值</text>
         <rect x="36" y="573" width="160" height="42" fill="#f3f8f6" rx="8" stroke="#c0d1cf"/>
-        <text x="49" y="600" font-size="16" fill="#1a3135" font-weight="450" text-anchor="start">5</text>
+        <text x="49" y="600" font-size="16" fill="#1a3135" font-weight="450" text-anchor="start">100</text>
         <text x="184" y="599" font-size="14" fill="#465e63" font-weight="450" text-anchor="end">字</text>
       </g>
       <text x="36" y="640" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">连续低于阈值的片段会合并，</text>
       <text x="36" y="661" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">合并后仍受单段上限约束。</text>
-      <text x="36" y="682" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">3 字 + 4 字 + 2 字 → 9 字一段</text>
+      <text x="36" y="682" font-size="14" fill="#465e63" font-weight="450" text-anchor="start">30 字 + 40 字 + 20 字 → 90 字一段</text>
     </g>
     <g role="button" aria-label="保存设置" id="save-settings">
       <rect x="268.75" y="715" width="105.25" height="40" rx="20" fill="#256d57"/>

@@ -45,10 +45,9 @@ Command-line arguments take precedence over environment variables, which take pr
 ### Create your first chapter
 
 1. In **Settings → Voice engines**, enter the API base URL, model, default voice, and **Token**. You can use HTTP or HTTPS URLs, including addresses on your local network. Enable the options your service supports, such as speech rate, narration instructions, and audio format. Save the engine and click **Generate preview**.
-2. In **Library → Import manuscript**, choose a UTF-8 TXT file or paste the manuscript. Import detects common chapter headings and uses volume and contents headings to find chapter boundaries. Use **Organize chapters** in Studio to rename, reorder, split, or merge chapters.
+2. In **Library → Import manuscript**, choose a UTF-8 TXT file of up to 30 MiB or paste the manuscript. Import detects common chapter headings and uses volume and contents headings to find chapter boundaries. Use **Organize chapters** in Studio to rename, reorder, split, or merge chapters.
 3. In **Studio**, choose a voice engine and adjust its narration settings. Select **Preview segment** or **Generate chapter**. Select **Batch generate** and confirm to queue unfinished chapters in book order using saved text and narration settings. Chapters that are complete or already running or queued are skipped. The results link to chapters that need attention. Synthesis continues in the background if you close the browser tab while the program is running.
 4. Select **Export audio** to download an MP3 of the current chapter. **Export audio ZIP** packages chapters with complete audio for their current text in book order.
-
 Use **Set book default** or **Set for chapter** to save narration settings. If you have multiple voice engines, you can change the default in Settings. **Delete engine** and **Delete connection** both ask for confirmation.
 
 ### Advanced voice engines
@@ -60,8 +59,8 @@ Use **Set book default** or **Set for chapter** to save narration settings. If y
 
 ### Segmentation and network settings
 
-- Both options under **Settings → Segmentation** are on by default. The maximum segment length is 1,000 characters. Longer segments split at sentence-ending punctuation where possible, then at commas or other pauses. Consecutive segments shorter than five characters can merge within both the segment length limit and the voice API's request limit.
-- Under **Settings → Network**, up to 10 segments can synthesize at once by default. A Provider can set a lower limit for its engine with `concurrency`. Turn off concurrency to synthesize one segment at a time. HTTP/2, SSL verification, and a 120-second request timeout are on by default. Automatic retries are off by default. When enabled, the defaults allow up to three additional attempts, starting with a 0.5-second delay that doubles for each subsequent retry.
+- Both switches under **Settings → Segment Merging** are enabled by default. You can specify the maximum number of characters per paragraph in a request. When a paragraph exceeds this limit, it is split, preferably after sentence-ending punctuation such as periods, exclamation points, or question marks; otherwise, at pauses such as commas. Consecutive short paragraphs below the specified character count can be merged, subject to both the per-paragraph limit and the speech API request limit.
+- Under **Settings → Network**, up to 10 segments can synthesize at once by default. A Provider can set a lower limit for its engine with `concurrency`. Turn off concurrency to synthesize one segment at a time. Requests across the app start at least 300 milliseconds apart by default, without waiting for the previous request to finish; set the minimum request interval to `0` to remove this limit. The interval also applies to previews, retries, polling, audio downloads, and text API requests. HTTP/2, SSL verification, and a 120-second request timeout are on by default. Automatic retries are off by default. When enabled, the defaults allow up to three additional attempts, starting with a 0.5-second delay that doubles for each subsequent retry.
 
 ### Interface language
 

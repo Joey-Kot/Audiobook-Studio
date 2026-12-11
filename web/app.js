@@ -1593,7 +1593,7 @@ function showSegmentation() {
     <div class="preference-title">${preferenceSwitch("merge_enabled", "短分段合并", values)}</div>
     ${preferenceNumber("short_chars", "短段阈值", values, { unit: "字" })}
     <div><p class="muted" data-i18n>连续低于阈值的片段会合并，合并后仍受单段上限约束。</p>
-      <p class="muted" data-i18n>阈值为 5 字时，连续的 3 字、4 字、2 字片段合为 9 字一段。</p></div>
+      <p class="muted" data-i18n>阈值为 100 字时，连续的 30 字、40 字、20 字片段合为 90 字一段。</p></div>
   </section>`, { max_enabled: ["max_chars"], merge_enabled: ["short_chars"] });
 }
 
@@ -1605,6 +1605,8 @@ function showNetwork() {
     ${preferenceSwitch("concurrency_enabled", "请求并发", values)}
     ${preferenceNumber("concurrency", "最大并发数", values, { max })}
     <p class="muted" data-i18n>关闭后逐个发送。引擎设有上限时也会生效。</p>
+    ${preferenceNumber("request_interval_ms", "请求最短间隔", values, { unit: "毫秒", min: 0, max })}
+    <p class="muted" data-i18n>全局相邻两次请求的发起间隔，设为 0 不限制。</p>
     <hr>
     ${preferenceSwitch("http2", "HTTP/2", values)}
     <hr>
@@ -2503,7 +2505,7 @@ function initializeForms() {
     const file = fileInput.files[0];
     if (!file) return;
     fileInput.value = "";
-    if (file.size > 6 * 1024 * 1024) throw new Error("TXT 文件须小于 6 MiB");
+    if (file.size > 30 * 1024 * 1024) throw new Error("TXT 文件须小于 30 MiB");
     reading = true;
     submitButton.disabled = true;
     form.elements.text.readOnly = true;

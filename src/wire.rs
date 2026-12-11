@@ -14,7 +14,10 @@ use serde_json::Value;
 use std::{
     io,
     net::{IpAddr, SocketAddr},
-    sync::{Arc, LazyLock},
+    sync::{
+        Arc, LazyLock,
+        atomic::{AtomicU32, Ordering},
+    },
     time::Duration,
 };
 use url::{Host, Url};
@@ -27,6 +30,7 @@ pub const MAX_TEXT_RESPONSE: usize = 2 * 1024 * 1024;
 pub struct NetworkSettings {
     pub concurrency_enabled: bool,
     pub concurrency: u32,
+    pub request_interval_ms: u32,
     pub http2: bool,
     pub ssl_verify: bool,
     pub timeout_enabled: bool,
@@ -41,6 +45,7 @@ impl Default for NetworkSettings {
         Self {
             concurrency_enabled: true,
             concurrency: 10,
+            request_interval_ms: 300,
             http2: true,
             ssl_verify: true,
             timeout_enabled: true,
@@ -113,6 +118,45 @@ impl NetworkSettings {
                 )
                 .min(max_delay)
         })
+    }
+}
+
+pub struct RequestPacer {
+    interval_ms: AtomicU32,
+    last_start: tokio::sync::Mutex<Option<tokio::time::Instant>>,
+    changed: tokio::sync::Notify,
+}
+
+impl RequestPacer {
+    pub fn new(interval_ms: u32) -> Self {
+        Self {
+            interval_ms: AtomicU32::new(interval_ms),
+            last_start: tokio::sync::Mutex::new(None),
+            changed: tokio::sync::Notify::new(),
+        }
+    }
+
+    pub fn set_interval(&self, interval_ms: u32) {
+        self.interval_ms.store(interval_ms, Ordering::Relaxed);
+        self.changed.notify_waiters();
+    }
+
+    pub async fn wait(&self) {
+        let mut last = self.last_start.lock().await;
+        while let Some(previous) = *last {
+            let changed = self.changed.notified();
+            let interval = Duration::from_millis(self.interval_ms.load(Ordering::Relaxed).into());
+            let next = previous + interval;
+            if next <= tokio::time::Instant::now() {
+                break;
+            }
+            // Recheck after waking: a delayed worker must not release a burst of requests.
+            tokio::select! {
+                _ = tokio::time::sleep_until(next) => {}
+                _ = changed => {}
+            }
+        }
+        *last = Some(tokio::time::Instant::now());
     }
 }
 

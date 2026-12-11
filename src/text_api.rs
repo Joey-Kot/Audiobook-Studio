@@ -652,7 +652,7 @@ impl Settings {
             .headers(headers)
             .timeout(timeout)
             .json(&settings.body(system, user)?);
-        let response = wire::send(request, false).await?;
+        let response = executor.send(request, false).await?;
         wire::check_status(&response)?;
         let sse = response
             .headers()

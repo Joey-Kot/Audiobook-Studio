@@ -240,7 +240,11 @@ impl Studio {
             &serde_json::to_vec_pretty(&next)?,
         )?;
         stored.settings = next.clone();
-        if let Some(executor) = executor {
+        if let Some(mut executor) = executor {
+            executor.request_pacer = stored.executor.request_pacer.clone();
+            executor
+                .request_pacer
+                .set_interval(next.network.request_interval_ms);
             stored.executor = executor;
             self.work.notify_waiters();
         }

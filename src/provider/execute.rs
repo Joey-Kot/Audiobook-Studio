@@ -15,7 +15,7 @@ use std::{
     },
     time::Duration,
 };
-use tokio::net::TcpStream;
+use tokio::{net::TcpStream, sync::watch, time::Instant};
 use tokio_tungstenite::{
     Connector, client_async_tls_with_config,
     tungstenite::{
@@ -28,6 +28,7 @@ use url::Url;
 pub struct Executor {
     pub client: reqwest::Client,
     pub network: wire::NetworkSettings,
+    pub request_pacer: Arc<wire::RequestPacer>,
     download_client: reqwest::Client,
     websocket_tls: Option<Arc<rustls::ClientConfig>>,
     pub(super) tokens: Arc<Mutex<HashMap<String, CachedToken>>>,
@@ -58,10 +59,63 @@ pub struct RequestContext<'a> {
     pub resume: Option<Checkpoint>,
 }
 
-struct Synthesis<'a> {
+pub(super) struct Synthesis<'a> {
     provider: &'a Provider,
-    tokens: &'a Tokens,
+    pub(super) tokens: &'a Tokens,
     received_audio_url: AtomicBool,
+    submitted: AtomicBool,
+    deadline: watch::Sender<Option<Instant>>,
+}
+
+impl Synthesis<'_> {
+    async fn wait_for_request(&self, pacer: &wire::RequestPacer) {
+        if self.submitted.load(Ordering::Relaxed) {
+            pacer.wait().await;
+            return;
+        }
+        // Before submission, local pacing must not spend the workflow's execution budget.
+        let remaining = self
+            .deadline
+            .borrow()
+            .map(|deadline| deadline.saturating_duration_since(Instant::now()));
+        self.deadline.send_replace(None);
+        pacer.wait().await;
+        self.deadline
+            .send_replace(remaining.map(|remaining| Instant::now() + remaining));
+    }
+
+    pub(super) async fn send(
+        &self,
+        executor: &Executor,
+        request: reqwest::RequestBuilder,
+        paid: bool,
+    ) -> Result<reqwest::Response> {
+        self.wait_for_request(&executor.request_pacer).await;
+        if paid {
+            self.submitted.store(true, Ordering::Relaxed);
+        }
+        wire::send(request, paid).await
+    }
+}
+
+async fn workflow_expired(mut deadlines: watch::Receiver<Option<Instant>>) {
+    loop {
+        let deadline = *deadlines.borrow_and_update();
+        tokio::select! {
+            _ = deadlines.changed() => {}
+            _ = async {
+                match deadline {
+                    Some(deadline) => tokio::time::sleep_until(deadline).await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                // A pacing wait may have paused or extended the deadline since this timer began.
+                if *deadlines.borrow() == deadline {
+                    return;
+                }
+            }
+        }
+    }
 }
 
 pub(super) struct Prepared {
@@ -220,8 +274,18 @@ impl Executor {
             download_client: wire::download_client(network)?,
             websocket_tls: wire::websocket_tls(network),
             network,
+            request_pacer: Arc::new(wire::RequestPacer::new(network.request_interval_ms)),
             tokens: Arc::default(),
         })
+    }
+
+    pub async fn send(
+        &self,
+        request: reqwest::RequestBuilder,
+        paid: bool,
+    ) -> Result<reqwest::Response> {
+        self.request_pacer.wait().await;
+        wire::send(request, paid).await
     }
 
     pub async fn preview(
@@ -257,11 +321,6 @@ impl Executor {
         mut checkpoint: impl FnMut(Checkpoint) -> Result<()> + Send,
     ) -> Result<Vec<u8>> {
         let provider = &engine.provider;
-        let synthesis = Synthesis {
-            provider,
-            tokens: request.tokens,
-            received_audio_url: AtomicBool::new(false),
-        };
         provider.validate()?;
         let options = provider.options(request.options)?;
         ensure!(!request.text.trim().is_empty(), "请填写合成文本");
@@ -274,6 +333,14 @@ impl Executor {
             self.network.limit_timeout(workflow_timeout)
         } else {
             workflow_timeout
+        };
+        let (deadline, deadlines) = watch::channel(Some(Instant::now() + workflow_timeout));
+        let synthesis = Synthesis {
+            provider,
+            tokens: request.tokens,
+            received_audio_url: AtomicBool::new(false),
+            submitted: AtomicBool::new(request.resume.is_some()),
+            deadline,
         };
         let workflow = async {
             let resume = request.resume;
@@ -382,9 +449,10 @@ impl Executor {
         let result = if engine.openai.is_some() {
             workflow.await
         } else {
-            tokio::time::timeout(workflow_timeout, workflow)
-                .await
-                .unwrap_or_else(|_| Err(wire::Uncertain.into()))
+            tokio::select! {
+                result = workflow => result,
+                _ = workflow_expired(deadlines) => Err(wire::Uncertain.into()),
+            }
         };
         let bytes = if synthesis.received_audio_url.load(Ordering::Relaxed) {
             result.context(wire::AudioRetrievalFailure)?
@@ -404,7 +472,7 @@ impl Executor {
     ) -> Result<reqwest::Response> {
         let provider = synthesis.provider;
         let mut compiled = Prepared::compile(request, values)?;
-        self.authorize(&mut compiled, provider.auth_for(request), synthesis.tokens)
+        self.authorize(&mut compiled, provider.auth_for(request), synthesis)
             .await?;
         if length && matches!(provider.input_limit.measure, Measure::RenderedBody) {
             ensure!(
@@ -416,7 +484,9 @@ impl Executor {
                 "最终请求正文超过 Provider 的长度限制"
             );
         }
-        let response = wire::send(compiled.builder(&self.client)?, paid).await?;
+        let response = synthesis
+            .send(self, compiled.builder(&self.client)?, paid)
+            .await?;
         wire::check_status(&response)?;
         Ok(response)
     }
@@ -538,7 +608,9 @@ impl Executor {
         let mut url = wire::validate_url(address, false)?;
         for _ in 0..5 {
             wire::check_download_url(&url)?;
-            let response = wire::send(self.download_client.get(url.clone()), false).await?;
+            let response = self
+                .send(self.download_client.get(url.clone()), false)
+                .await?;
             if response.status().is_redirection() {
                 let location = response
                     .headers()
@@ -655,7 +727,7 @@ impl Executor {
         self.authorize(
             &mut compiled,
             provider.auth_for(&provider.request),
-            synthesis.tokens,
+            synthesis,
         )
         .await?;
         let host = compiled.url.host_str().context("WebSocket 缺少主机名")?;
@@ -683,6 +755,8 @@ impl Executor {
             .max_message_size(Some(wire::MAX_RESPONSE))
             .max_frame_size(Some(wire::MAX_RESPONSE));
         let connector = self.websocket_tls.clone().map(Connector::Rustls);
+        synthesis.wait_for_request(&self.request_pacer).await;
+        synthesis.submitted.store(true, Ordering::Relaxed);
         let (mut socket, _) = client_async_tls_with_config(request, tcp, Some(config), connector)
             .await
             .map_err(|error| match error {

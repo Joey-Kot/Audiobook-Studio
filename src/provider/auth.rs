@@ -1,12 +1,8 @@
 use super::{
-    execute::{Executor, Prepared},
+    execute::{Executor, Prepared, Synthesis},
     schema::Auth,
 };
-use crate::{
-    audio,
-    credentials::{self, Tokens},
-    wire,
-};
+use crate::{audio, credentials, wire};
 use anyhow::{Context, Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use hmac::{Hmac, Mac};
@@ -27,9 +23,9 @@ impl Executor {
         &self,
         request: &mut Prepared,
         auth: &Auth,
-        binding: &Tokens,
+        synthesis: &Synthesis<'_>,
     ) -> Result<()> {
-        let resolve = |alias: &str| credentials::value(binding, alias);
+        let resolve = |alias: &str| credentials::value(synthesis.tokens, alias);
         match auth {
             Auth::None => (),
             Auth::Bearer { credential_ref } => request.secret_header(
@@ -78,7 +74,7 @@ impl Executor {
                     form.push(("scope", scope));
                 }
                 let token = self
-                    .token(cache_key, self.client.post(endpoint).form(&form))
+                    .token(synthesis, cache_key, self.client.post(endpoint).form(&form))
                     .await?;
                 request.secret_header(AUTHORIZATION, &format!("Bearer {token}"))?;
             }
@@ -113,7 +109,7 @@ impl Executor {
                     ("assertion", &assertion),
                 ];
                 let token = self
-                    .token(cache_key, self.client.post(url).form(&form))
+                    .token(synthesis, cache_key, self.client.post(url).form(&form))
                     .await?;
                 request.secret_header(AUTHORIZATION, &format!("Bearer {token}"))?;
             }
@@ -170,14 +166,21 @@ impl Executor {
         Ok(())
     }
 
-    async fn token(&self, key: String, request: reqwest::RequestBuilder) -> Result<String> {
+    async fn token(
+        &self,
+        synthesis: &Synthesis<'_>,
+        key: String,
+        request: reqwest::RequestBuilder,
+    ) -> Result<String> {
         if let Some(item) = self.tokens.lock().unwrap().get(&key)
             && item.until > Instant::now()
         {
             return Ok(item.value.clone());
         }
         let timeout = self.network.limit_timeout(Duration::from_secs(20));
-        let response = wire::send(request.timeout(timeout), false).await?;
+        let response = synthesis
+            .send(self, request.timeout(timeout), false)
+            .await?;
         wire::check_status(&response)?;
         let body = wire::bytes(response, 128 * 1024).await?;
         let value: Value = serde_json::from_slice(&body).context("令牌服务响应无效")?;
